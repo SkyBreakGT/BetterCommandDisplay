@@ -42,8 +42,10 @@ public final class BcdConfig {
     // 可用/不可用标记配色（独立于主题色，固定绿/红，可单独改）
     public static final ForgeConfigSpec.ConfigValue<String> AVAIL_YES_COLOR;
     public static final ForgeConfigSpec.ConfigValue<String> AVAIL_NO_COLOR;
-    // 强制功能（默认关）：强制唤出聊天、强制发送指令绕过其它模组拦截
+    // 强制功能（默认关）：强制唤出聊天、强制发送（指令与聊天）绕过其它模组拦截
     public static final ForgeConfigSpec.BooleanValue FORCE_EXECUTE;
+    // 强制唤出聊天时是否直接以 / 开头（命令模式）
+    public static final ForgeConfigSpec.BooleanValue FORCE_CHAT_COMMAND;
     // 指令补全：把服务端指令树不提示的隐藏实体 ID 也并入建议列表
     public static final ForgeConfigSpec.BooleanValue SHOW_HIDDEN_ENTITIES;
     // 筛选器实体高亮：输入含 type= 的选择器时给匹配实体画发光轮廓（光灵箭效果）
@@ -133,7 +135,8 @@ public final class BcdConfig {
         INPUT_LIFT = b.comment("输入栏上移：聊天输入框整体上移一行，给翻译条腾出位置；与其它聊天类模组冲突时可关闭").define("inputLift", true);
         AVAIL_YES_COLOR = b.comment("词条'可用'标记颜色（十六进制 RRGGBB，独立于主题色，默认绿）").define("availYesColor", "40E060");
         AVAIL_NO_COLOR = b.comment("词条'不可用'标记颜色（十六进制 RRGGBB，独立于主题色，默认红）").define("availNoColor", "E04040");
-        FORCE_EXECUTE = b.comment("强制发送指令：绕过其它模组对聊天/指令事件的取消拦截，直接向服务器发包；与服务端反作弊/权限无关，仅绕过客户端限制（默认关）").define("forceExecute", false);
+        FORCE_EXECUTE = b.comment("强制发送（指令与聊天）：绕过其它模组对聊天/指令事件的取消拦截，直接向服务器发包；与服务端反作弊/权限无关，仅绕过客户端限制（默认关）").define("forceExecute", false);
+        FORCE_CHAT_COMMAND = b.comment("强制唤出聊天时是否直接以 / 开头（命令模式，默认关）").define("forceChatCommand", false);
         SHOW_HIDDEN_ENTITIES = b.comment("强制显示隐藏实体：服务端指令树不提示的实体（player、marker、钓鱼竿浮标等）也从客户端注册表补进补全建议；只在本地补全，不代表服务端允许生成（默认关）").define("showHiddenEntities", false);
         ENTITY_HIGHLIGHT = b.comment("筛选器实体高亮：聊天框输入含 type= 的选择器（如 @e[type=zombie]）时，给世界里匹配的实体套用发光轮廓（光灵箭效果）；纯本机渲染，不发送任何数据").define("entityHighlight", true);
         CHAT_TRANSLATE_MODE = b.comment("聊天翻译模式：0=关闭 1=仅翻译他人消息并保留原文（追加一行译文）"

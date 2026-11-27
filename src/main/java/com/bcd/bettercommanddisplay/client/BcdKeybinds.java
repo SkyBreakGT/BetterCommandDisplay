@@ -1,6 +1,7 @@
 package com.bcd.bettercommanddisplay.client;
 
 import com.bcd.bettercommanddisplay.BetterCommandDisplay;
+import com.bcd.bettercommanddisplay.config.BcdConfig;
 import com.bcd.bettercommanddisplay.lexicon.LexiconManager;
 import com.bcd.bettercommanddisplay.mixin.ChatScreenAccessor;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -78,9 +79,11 @@ public final class BcdKeybinds {
         // 记录来源界面：从设置/词库页面强制唤出时，关闭聊天回到原页面而不是直接回游戏
         Screen prev = mc.screen;
         Screen back = prev instanceof ChatScreen ? null : prev;
+        // 可配置直接以 / 开头（命令模式），便于唤出后立即输指令
+        String initial = BcdConfig.FORCE_CHAT_COMMAND.get() ? "/" : "";
         try {
             mc.setScreen(null);
-            mc.setScreen(back != null ? new BcdChatScreen("", back) : new ChatScreen(""));
+            mc.setScreen(back != null ? new BcdChatScreen(initial, back) : new ChatScreen(initial));
             BetterCommandDisplay.LOGGER.info("[BCD] 快捷键：强制唤出聊天输入栏{}", back != null ? "（可返回来源界面）" : "");
         } catch (Throwable e) {
             BetterCommandDisplay.LOGGER.warn("[BCD] 强制唤出聊天失败：{}", e.toString());

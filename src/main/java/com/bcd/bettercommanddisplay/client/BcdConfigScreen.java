@@ -193,6 +193,11 @@ public class BcdConfigScreen extends Screen {
             BcdConfig.FORCE_EXECUTE.set(v);
             b.setMessage(label("screen.bcd.force_execute", v));
         }).bounds(cx - 155, top + 384, 150, 20).build());
+        addScroll(toggleButton("screen.bcd.force_chat_command", BcdConfig.FORCE_CHAT_COMMAND.get(), b -> {
+            boolean v = !BcdConfig.FORCE_CHAT_COMMAND.get();
+            BcdConfig.FORCE_CHAT_COMMAND.set(v);
+            b.setMessage(label("screen.bcd.force_chat_command", v));
+        }).bounds(cx + 5, top + 384, 150, 20).build());
 
         // ── 词库与工具 ──
         header("screen.bcd.section_lexicon", cx - 155, top + 412);

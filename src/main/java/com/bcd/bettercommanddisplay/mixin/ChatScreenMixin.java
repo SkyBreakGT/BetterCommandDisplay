@@ -182,29 +182,28 @@ public abstract class ChatScreenMixin extends Screen {
         }
         // 宏录制：记录玩家正常发送的指令（普通聊天在录制器内部被过滤）
         BcdMacroRecorder.record(message);
-        if (!trimmed.startsWith("/")) {
-            return;
-        }
         boolean force = BcdConfig.FORCE_EXECUTE.get();
         if (!force) {
             return;
         }
-        // 走原版 sendCommand：不经过 Forge 的 ClientChatEvent，其它模组无法取消，
+        // 走原版 sendCommand / sendChat：不经过 Forge 的 ClientChatEvent，其它模组无法取消，
         // 同时自动处理聊天签名，不会出现手写包字段缺失的越界异常
-        String cmd = trimmed.substring(1);
         try {
-            this.minecraft.player.connection.sendCommand(cmd);
-            BcdLog.command("强制发送指令", cmd);
+            if (trimmed.startsWith("/")) {
+                String cmd = trimmed.substring(1);
+                this.minecraft.player.connection.sendCommand(cmd);
+                BcdLog.command("强制发送指令", cmd);
+            } else {
+                this.minecraft.player.connection.sendChat(trimmed);
+                BcdLog.command("强制发送聊天", trimmed);
+            }
         } catch (Throwable e) {
-            BetterCommandDisplay.LOGGER.warn("[BCD] 强制发送指令失败：{}", e.toString());
+            BetterCommandDisplay.LOGGER.warn("[BCD] 强制发送失败：{}", e.toString());
         }
         draftSent = true;
         this.minecraft.setScreen(null);
         cir.setReturnValue(true);
     }
-
-    // 强制发送走原版 sendCommand：它不会触发 ClientChatEvent（其它模组无法取消），
-    // 同时会自动处理聊天签名与 LastSeen，避免手写指令包字段缺失导致 IndexOutOfBounds
 
     // #bcd 客户端指令：不发给服务器；#bcd reset 重置浮动框位置，#bcd ui <码> 导入主题
     private void bcd$handleClientCommand(String sub) {
@@ -270,11 +269,15 @@ public abstract class ChatScreenMixin extends Screen {
             boolean alt = net.minecraft.client.gui.screens.Screen.hasAltDown();
             if (alt && BcdConfig.FORCE_EXECUTE.get() && this.input.isFocused()) {
                 String value = this.input.getValue().trim();
-                if (value.startsWith("/") && this.minecraft.player != null) {
-                    String cmd = value.substring(1);
+                if (!value.isEmpty() && this.minecraft.player != null) {
                     BcdMacroRecorder.record(value);
-                    this.minecraft.player.connection.sendCommand(cmd);
-                    BcdLog.command("Alt+Enter 强制发送", cmd);
+                    if (value.startsWith("/")) {
+                        this.minecraft.player.connection.sendCommand(value.substring(1));
+                        BcdLog.command("Alt+Enter 强制发送", value.substring(1));
+                    } else {
+                        this.minecraft.player.connection.sendChat(value);
+                        BcdLog.command("Alt+Enter 强制发送聊天", value);
+                    }
                     this.input.setValue("");
                     draftSent = true;
                     this.minecraft.setScreen(null);

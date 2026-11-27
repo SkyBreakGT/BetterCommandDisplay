@@ -70,10 +70,32 @@ public final class BcdHiddenEntities {
             return true;
         }
         try {
-            return CommandTreeHelper.currentArgumentType(input).contains("实体ID");
+            if (CommandTreeHelper.currentArgumentType(input).contains("实体ID")) {
+                return true;
+            }
         } catch (Throwable ignored) {
-            return false;
+            // 指令树不可用时走下面的词面兜底
         }
+        // 兜底：连接早期指令树尚未就绪时，凭词面判断实体参数位（/summon，或 /execute … run summon）
+        String body = input.substring(1).trim().toLowerCase(Locale.ROOT);
+        return body.equals("summon") || body.startsWith("summon ")
+                || body.endsWith(" run summon") || body.contains(" run summon ");
+    }
+
+    // 供 BCD 自身补全引擎使用：返回匹配当前片段的实体 ID（原版只给 path，其它模组给完整 ID）
+    public static List<String> matchingEntities(String partial) {
+        List<String> out = new ArrayList<>();
+        String p = partial == null ? "" : partial.toLowerCase(Locale.ROOT);
+        for (ResourceLocation id : BuiltInRegistries.ENTITY_TYPE.keySet()) {
+            String text = suggestionText(id, p);
+            if (text != null) {
+                out.add(text);
+                if (out.size() >= MAX_ADD) {
+                    break;
+                }
+            }
+        }
+        return out;
     }
 
     // 候选文本：与原版一致，原版命名空间只给 path，其它模组给完整 ID；

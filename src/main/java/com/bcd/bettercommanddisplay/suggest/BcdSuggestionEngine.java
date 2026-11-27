@@ -148,6 +148,25 @@ public final class BcdSuggestionEngine {
             }
             String argType = treePath ? CommandTreeHelper.currentArgumentType(trimmed) : "";
             List<Match> ids = idSuggest(bare, max, isIdType(argType) || bare.contains(":"));
+            // 强制显示隐藏实体：实体参数位把词库未收录、但注册表里存在的实体 ID（player/marker 等）并入候选
+            if (argType.contains("实体ID") && BcdConfig.SHOW_HIDDEN_ENTITIES.get()) {
+                java.util.Set<String> seen = new java.util.HashSet<>();
+                List<Match> merged = new ArrayList<>(ids);
+                for (Match m : ids) {
+                    seen.add(m.key().toLowerCase(Locale.ROOT));
+                }
+                for (String e : com.bcd.bettercommanddisplay.client.BcdHiddenEntities.matchingEntities(bare)) {
+                    if (seen.add(e.toLowerCase(Locale.ROOT))) {
+                        merged.add(new Match(e, "隐藏实体"));
+                        if (merged.size() >= max) {
+                            break;
+                        }
+                    }
+                }
+                if (!merged.isEmpty()) {
+                    return merged;
+                }
+            }
             if (!ids.isEmpty()) {
                 return ids;
             }
