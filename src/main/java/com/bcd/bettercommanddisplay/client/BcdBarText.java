@@ -23,42 +23,134 @@ public final class BcdBarText {
     public record Seg(String text, int color) {
     }
 
-    // SNBT 键名中文映射：只收常见标签，未收录的保留原文（原样更利于对照 wiki）
+    // SNBT 键名中文映射：全部用小写键存储，keyLabel 会把输入也转小写再查，
+    // 因此 PascalCase（CustomName）、snake_case（active_effects）都能命中；未收录的保留原文。
     private static final Map<String, String> KEYS = Map.ofEntries(
+            // 文本组件 / 展示
             Map.entry("display", "显示"),
-            Map.entry("Name", "名称"),
-            Map.entry("Lore", "描述"),
+            Map.entry("name", "名称"),
+            Map.entry("lore", "描述"),
             Map.entry("text", "文本"),
+            Map.entry("translate", "翻译键"),
+            Map.entry("with", "参数"),
             Map.entry("color", "颜色"),
             Map.entry("italic", "斜体"),
             Map.entry("bold", "粗体"),
-            Map.entry("Enchantments", "附魔"),
-            Map.entry("StoredEnchantments", "存储附魔"),
+            Map.entry("underlined", "下划线"),
+            Map.entry("strikethrough", "删除线"),
+            Map.entry("obfuscated", "混淆"),
+            Map.entry("clickevent", "点击事件"),
+            Map.entry("hoverevent", "悬停事件"),
+            Map.entry("extra", "附加文本"),
+            Map.entry("pages", "页面"),
+            Map.entry("title", "标题"),
+            Map.entry("author", "作者"),
+            // 附魔 / 通用
+            Map.entry("enchantments", "附魔"),
+            Map.entry("storedenchantments", "存储附魔"),
             Map.entry("ench", "附魔"),
             Map.entry("id", "ID"),
             Map.entry("lvl", "等级"),
-            Map.entry("Count", "数量"),
-            Map.entry("Slot", "槽位"),
+            Map.entry("count", "数量"),
+            Map.entry("slot", "槽位"),
             Map.entry("tag", "标签"),
-            Map.entry("Damage", "损伤值"),
-            Map.entry("Unbreakable", "无法破坏"),
-            Map.entry("HideFlags", "隐藏标签"),
-            Map.entry("RepairCost", "修复成本"),
-            Map.entry("CustomModelData", "自定义模型数据"),
-            Map.entry("SkullOwner", "头颅主人"),
-            Map.entry("BlockEntityTag", "方块实体标签"),
-            Map.entry("EntityTag", "实体标签"),
-            Map.entry("Items", "物品"),
-            Map.entry("Attributes", "属性"),
-            Map.entry("AttributeName", "属性名"),
-            Map.entry("Base", "基础值"),
-            Map.entry("Modifiers", "修饰符"),
-            Map.entry("Amount", "数值"),
-            Map.entry("Operation", "运算"),
-            Map.entry("UUID", "UUID"),
-            Map.entry("title", "标题"),
-            Map.entry("author", "作者"),
-            Map.entry("pages", "页面")
+            Map.entry("tags", "标签"),
+            Map.entry("damage", "损伤值"),
+            Map.entry("unbreakable", "无法破坏"),
+            Map.entry("hideflags", "隐藏标签"),
+            Map.entry("repaircost", "修复成本"),
+            Map.entry("custommodeldata", "自定义模型数据"),
+            Map.entry("attributemodifiers", "属性修饰符"),
+            Map.entry("attributename", "属性名"),
+            Map.entry("base", "基础值"),
+            Map.entry("modifiers", "修饰符"),
+            Map.entry("amount", "数值"),
+            Map.entry("operation", "运算"),
+            Map.entry("uuid", "UUID"),
+            Map.entry("skullowner", "头颅主人"),
+            Map.entry("blockentitytag", "方块实体标签"),
+            Map.entry("entitytag", "实体标签"),
+            Map.entry("blockstatetag", "方块状态标签"),
+            Map.entry("items", "物品"),
+            Map.entry("attributes", "属性"),
+            // 物品
+            Map.entry("candestroy", "可破坏"),
+            Map.entry("canplaceon", "可放置于"),
+            Map.entry("custompotioneffects", "自定义药水效果"),
+            Map.entry("potion", "药水"),
+            Map.entry("custompotioncolor", "自定义药水颜色"),
+            Map.entry("fireworks", "烟花"),
+            Map.entry("explosions", "爆炸"),
+            Map.entry("flight", "飞行时长"),
+            Map.entry("type", "类型"),
+            Map.entry("trail", "拖尾"),
+            Map.entry("flicker", "闪烁"),
+            Map.entry("colors", "颜色"),
+            Map.entry("fadecolors", "渐隐颜色"),
+            Map.entry("charged", "已装填"),
+            Map.entry("chargedprojectiles", "已装填弹药"),
+            // 实体
+            Map.entry("customname", "自定义名称"),
+            Map.entry("customnamevisible", "名称可见"),
+            Map.entry("noai", "无AI"),
+            Map.entry("silent", "静音"),
+            Map.entry("nogravity", "无重力"),
+            Map.entry("glowing", "发光"),
+            Map.entry("invulnerable", "无敌"),
+            Map.entry("persistencerequired", "保持加载"),
+            Map.entry("health", "生命值"),
+            Map.entry("absorptionamount", "伤害吸收"),
+            Map.entry("armoritems", "护甲栏"),
+            Map.entry("handitems", "手持物品"),
+            Map.entry("passengers", "乘客"),
+            Map.entry("fire", "着火时间"),
+            Map.entry("ticksfrozen", "冰冻时间"),
+            Map.entry("falldistance", "摔落距离"),
+            Map.entry("onground", "在地面"),
+            Map.entry("motion", "速度"),
+            Map.entry("rotation", "朝向"),
+            Map.entry("pos", "坐标"),
+            Map.entry("air", "氧气"),
+            Map.entry("deathtime", "死亡时间"),
+            Map.entry("hurttime", "受伤时间"),
+            Map.entry("hurtbytimestamp", "受伤时间戳"),
+            Map.entry("brain", "大脑"),
+            Map.entry("lefthanded", "左撇子"),
+            Map.entry("mainhand", "主手"),
+            Map.entry("age", "年龄"),
+            Map.entry("forcedage", "强制年龄"),
+            Map.entry("inlove", "求偶中"),
+            Map.entry("variant", "变种"),
+            Map.entry("profession", "职业"),
+            Map.entry("career", "职级"),
+            Map.entry("level", "等级"),
+            Map.entry("xp", "经验"),
+            Map.entry("offers", "交易"),
+            Map.entry("recipes", "配方"),
+            Map.entry("canpickuploot", "可拾取战利品"),
+            Map.entry("team", "队伍"),
+            Map.entry("score", "分数"),
+            Map.entry("active_effects", "活跃效果"),
+            Map.entry("activeeffects", "活跃效果"),
+            Map.entry("angertime", "愤怒时间"),
+            Map.entry("angryat", "愤怒目标"),
+            Map.entry("saddle", "马鞍"),
+            Map.entry("tame", "已驯服"),
+            Map.entry("owneruuid", "主人UUID"),
+            Map.entry("sitting", "蹲坐"),
+            Map.entry("invisible", "隐形"),
+            Map.entry("portalcooldown", "传送门冷却"),
+            Map.entry("fallflying", "鞘翅滑翔"),
+            // 药水效果
+            Map.entry("amplifier", "等级"),
+            Map.entry("duration", "持续时间"),
+            Map.entry("ambient", "环境"),
+            Map.entry("showparticles", "显示粒子"),
+            Map.entry("showicon", "显示图标"),
+            // 方块实体
+            Map.entry("lock", "上锁"),
+            Map.entry("loottable", "战利品表"),
+            Map.entry("loottableseed", "战利品表种子")
     );
 
     private BcdBarText() {
@@ -171,9 +263,16 @@ public final class BcdBarText {
     }
 
     // 列表 [v,v,...]；元素是复合标签时逐个展开（Enchantments:[{id:..},{id:..}]）
+    // 也兼容类型化数组 [I;1,2,3] / [B;0b,1b] / [L;..] / [F;..] / [D;..] / [S;..]
     private static int parseList(String s, int i, List<Seg> out, String key) {
         add(out, "[", PUNCT);
         i++;
+        int typeEnd = typedArrayPrefix(s, i);
+        if (typeEnd > i) {
+            // 保留 [X; 前缀（它表达了数组类型，去掉会丢失信息）
+            add(out, s.substring(i, typeEnd), PUNCT);
+            i = typeEnd;
+        }
         while (i < s.length()) {
             i = skipWs(s, i);
             if (i >= s.length()) {
@@ -195,6 +294,20 @@ public final class BcdBarText {
         }
         add(out, "]", PUNCT);
         return Math.min(i, s.length());
+    }
+
+    // 类型化数组前缀：B/I/L/F/D/S 后紧跟分号（如 [I;100,64,200]）；返回分号之后的下标，否则返回 i
+    private static int typedArrayPrefix(String s, int i) {
+        if (i >= s.length()) {
+            return i;
+        }
+        char c = s.charAt(i);
+        boolean isType = c == 'B' || c == 'I' || c == 'L' || c == 'F' || c == 'D' || c == 'S'
+                || c == 'b' || c == 'i' || c == 'l' || c == 'f' || c == 'd' || c == 's';
+        if (isType && i + 1 < s.length() && s.charAt(i + 1) == ';') {
+            return i + 2;
+        }
+        return i;
     }
 
     // 引号串：先判断是不是 JSON 文本组件（Name 常见写法 '{"text":"二向箔"}'），是就只取文字内容
@@ -265,33 +378,113 @@ public final class BcdBarText {
         return e == null ? null : e.value();
     }
 
-    // 从 '{"text":"xxx"}' 里取出 xxx；不是文本组件时返回 null
+    // 从 JSON 文本组件里取出可读文字：
+    //   '{"text":"xxx"}'              -> xxx
+    //   '[{"text":"a"},{"text":"b"}]' -> ab（逐个组件拼接）
+    // 不是文本组件（或没有 text 字段）时返回 null，调用方回退为原文
     private static String jsonText(String raw) {
         String s = raw.trim();
-        if (!s.startsWith("{") || !s.endsWith("}")) {
+        if (s.isEmpty()) {
             return null;
         }
-        int k = s.indexOf("\"text\"");
-        if (k < 0) {
+        char first = s.charAt(0);
+        if (first == '{') {
+            String t = jsonObjectText(s, 0);
+            return (t == null || t.isEmpty()) ? null : t;
+        }
+        if (first == '[') {
+            StringBuilder sb = new StringBuilder();
+            int i = 0;
+            while (i < s.length()) {
+                if (s.charAt(i) == '{') {
+                    String t = jsonObjectText(s, i);
+                    if (t != null && !t.isEmpty()) {
+                        sb.append(t);
+                    }
+                    int close = matchBrace(s, i);
+                    if (close < 0) {
+                        break;
+                    }
+                    i = close + 1;
+                } else {
+                    i++;
+                }
+            }
+            return sb.length() == 0 ? null : sb.toString();
+        }
+        return null;
+    }
+
+    // 从 { 位置解析单个文本组件对象，取 "text" / 'text' 字段的值；取不到返回 null
+    private static String jsonObjectText(String s, int brace) {
+        int end = matchBrace(s, brace);
+        if (end < 0) {
+            end = s.length();
+        }
+        int k = s.indexOf("\"text\"", brace);
+        int k2 = s.indexOf("'text'", brace);
+        if (k2 >= 0 && (k < 0 || k2 < k)) {
+            k = k2;
+        }
+        if (k < 0 || k >= end) {
             return null;
         }
-        int colon = s.indexOf(':', k + 6);
-        if (colon < 0) {
+        // "text" 与 'text' 长度都是 6，k+6 落在 key 结束引号之后
+        return stringValueAfter(s, k + 6);
+    }
+
+    // 匹配 { 的配对 }（跳过嵌套括号与引号内字符）；返回 } 的下标，找不到返回 -1
+    private static int matchBrace(String s, int open) {
+        int depth = 0;
+        char quote = 0;
+        for (int i = open; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (quote != 0) {
+                if (c == '\\') {
+                    i++;
+                    continue;
+                }
+                if (c == quote) {
+                    quote = 0;
+                }
+                continue;
+            }
+            if (c == '"' || c == '\'') {
+                quote = c;
+            } else if (c == '{') {
+                depth++;
+            } else if (c == '}') {
+                depth--;
+                if (depth == 0) {
+                    return i;
+                }
+            }
+        }
+        return -1;
+    }
+
+    // 从 key 结束之后起，跳过冒号与空白，读取一个引号字符串值
+    private static String stringValueAfter(String s, int from) {
+        int i = from;
+        while (i < s.length()) {
+            char c = s.charAt(i);
+            if (c != ' ' && c != '\t' && c != '\r' && c != '\n' && c != ':') {
+                break;
+            }
+            i++;
+        }
+        if (i >= s.length()) {
             return null;
         }
-        int q = colon + 1;
-        while (q < s.length() && (s.charAt(q) == ' ' || s.charAt(q) == '\t')) {
-            q++;
-        }
-        if (q >= s.length() || (s.charAt(q) != '"' && s.charAt(q) != '\'')) {
+        char q = s.charAt(i);
+        if (q != '"' && q != '\'') {
             return null;
         }
-        char quote = s.charAt(q);
-        int end = findQuoteEnd(s, q + 1, quote);
+        int end = findQuoteEnd(s, i + 1, q);
         if (end > s.length()) {
             return null;
         }
-        return s.substring(q + 1, end).replace("\\\"", "\"").replace("\\\\", "\\");
+        return s.substring(i + 1, end).replace("\\\"", "\"").replace("\\\\", "\\").replace("\\'", "'");
     }
 
     // 找引号结束位置（跳过反斜杠转义），找不到返回 s.length()
@@ -312,7 +505,11 @@ public final class BcdBarText {
     }
 
     private static int skipWs(String s, int i) {
-        while (i < s.length() && (s.charAt(i) == ' ' || s.charAt(i) == '\t' || s.charAt(i) == '\n')) {
+        while (i < s.length()) {
+            char c = s.charAt(i);
+            if (c != ' ' && c != '\t' && c != '\n' && c != '\r') {
+                break;
+            }
             i++;
         }
         return i;
