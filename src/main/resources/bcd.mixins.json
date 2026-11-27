@@ -1,0 +1,23 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.bcd.bettercommanddisplay.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "bettercommanddisplay.refmap.json",
+  "client": [
+    "BcdSuggestionsListMixin",
+    "ChatComponentAccessor",
+    "ChatComponentInvoker",
+    "ChatComponentMixin",
+    "ChatListenerMixin",
+    "ChatScreenAccessor",
+    "ChatScreenMixin",
+    "ClientPacketListenerMixin",
+    "CommandSuggestionsMixin",
+    "EditBoxMixin",
+    "EntityMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

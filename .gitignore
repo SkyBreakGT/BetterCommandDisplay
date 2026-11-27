@@ -1,0 +1,20 @@
+.gradle/
+build/
+out/
+run/
+classes/
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+.settings/
+.classpath
+.project
+bin/
+
+# 发布产物：二进制 jar/zip 不入源码库，历代版本请走 GitHub Releases
+release/
+*.zip
+*.log
+*.log.gz

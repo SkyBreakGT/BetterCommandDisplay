@@ -1,0 +1,101 @@
+plugins {
+    id 'eclipse'
+    id 'idea'
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+}
+
+version = "${minecraft_version}-${mod_version}"
+group = 'com.bcd'
+
+base {
+    archivesName = mod_id
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+minecraft {
+    mappings channel: mapping_channel, version: mapping_version
+    copyIdeResources = true
+
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+            mods {
+                "${mod_id}" {
+                    source sourceSets.main
+                }
+            }
+        }
+        client {
+        }
+    }
+}
+
+// 主模组版本号从主工程 gradle.properties 读取，避免主工程升级后这里还指着旧 jar
+// （历史遗留的硬编码 0.4.0 会在主工程升到 0.5.0 后直接编译失败）
+def bcdProps = new Properties()
+file("${projectDir}/../../gradle.properties").withInputStream { bcdProps.load(it) }
+def bcdVersion = bcdProps.getProperty('mod_version')
+def bcdJar = file("${projectDir}/../../build/libs/bettercommanddisplay-1.20.1-${bcdVersion}.jar")
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    // BCD 主模组作为编译时依赖（运行时由玩家安装）
+    compileOnly files(bcdJar)
+    // ONNX Runtime 用于运行 BGE-small-zh-v1.5 INT8 模型。
+    // 同时放进 jarJar：随扩展包嵌套分发，玩家不用另外装库（含各平台原生库）
+    implementation 'com.microsoft.onnxruntime:onnxruntime:1.18.0'
+    // jarJar 只接受 Maven 区间写法，这里锁定到 1.18.x
+    jarJar 'com.microsoft.onnxruntime:onnxruntime:[1.18.0,1.19.0)'
+}
+
+// Forge 的 jar-in-jar：把 onnxruntime 打进扩展包，安装时只放一个 jar
+jarJar.enable()
+
+repositories {
+    mavenCentral()
+}
+
+def fixCn = { String s -> new String(s.getBytes('ISO-8859-1'), 'UTF-8') }
+
+def replaceProperties = [
+        minecraft_version      : minecraft_version,
+        minecraft_version_range: minecraft_version_range,
+        forge_version          : forge_version,
+        forge_version_range    : forge_version_range,
+        loader_version_range   : loader_version_range,
+        mod_id                 : mod_id,
+        mod_name               : fixCn(mod_name),
+        mod_license            : mod_license,
+        mod_version            : mod_version,
+        mod_authors            : fixCn(mod_authors),
+        mod_description        : fixCn(mod_description)
+]
+
+tasks.named('processResources', ProcessResources).configure {
+    inputs.properties replaceProperties
+    filesMatching(['META-INF/mods.toml']) {
+        filteringCharset = 'UTF-8'
+        expand replaceProperties
+    }
+}
+
+tasks.named('jar', Jar).configure {
+    manifest {
+        attributes([
+                'Specification-Title'   : mod_id,
+                'Specification-Vendor'  : fixCn(mod_authors),
+                'Specification-Version' : '1',
+                'Implementation-Title'  : fixCn(mod_name),
+                'Implementation-Version': project.version,
+                'Implementation-Vendor' : fixCn(mod_authors)
+        ])
+    }
+    finalizedBy 'reobfJar'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

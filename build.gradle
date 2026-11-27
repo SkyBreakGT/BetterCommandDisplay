@@ -1,0 +1,91 @@
+plugins {
+    id 'eclipse'
+    id 'idea'
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+    id 'org.spongepowered.mixin' version '0.7.+'
+}
+
+// 社区惯例：文件名 <MC版本>-<模组版本>（如 bettercommanddisplay-1.20.1-0.2.0.jar）
+version = "${minecraft_version}-${mod_version}"
+group = mod_group_id
+
+base {
+    archivesName = mod_id
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+minecraft {
+    mappings channel: mapping_channel, version: mapping_version
+    copyIdeResources = true
+
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+            mods {
+                "${mod_id}" {
+                    source sourceSets.main
+                }
+            }
+        }
+        client {
+        }
+    }
+}
+
+mixin {
+    add sourceSets.main, "${mod_id}.refmap.json"
+    config "bcd.mixins.json"
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+}
+
+// Gradle 以 ISO-8859-1 读取 gradle.properties，中文值会变成乱码字节；展开前按 Latin-1 到 UTF-8 还原
+def fixCn = { String s -> new String(s.getBytes('ISO-8859-1'), 'UTF-8') }
+
+def replaceProperties = [
+        minecraft_version      : minecraft_version,
+        minecraft_version_range: minecraft_version_range,
+        forge_version          : forge_version,
+        forge_version_range    : forge_version_range,
+        loader_version_range   : loader_version_range,
+        mod_id                 : mod_id,
+        mod_name               : fixCn(mod_name),
+        mod_license            : mod_license,
+        mod_version            : mod_version,
+        mod_authors            : fixCn(mod_authors),
+        mod_description        : fixCn(mod_description)
+]
+
+tasks.named('processResources', ProcessResources).configure {
+    inputs.properties replaceProperties
+    filesMatching(['META-INF/mods.toml']) {
+        // Windows 下默认展开编码是 GBK，会把中文描述写乱码，模组信息页显示乱码
+        filteringCharset = 'UTF-8'
+        expand replaceProperties
+    }
+}
+
+tasks.named('jar', Jar).configure {
+    manifest {
+        attributes([
+                'Specification-Title'   : mod_id,
+                'Specification-Vendor'  : fixCn(mod_authors),
+                'Specification-Version' : '1',
+                'Implementation-Title'  : fixCn(mod_name),
+                'Implementation-Version': project.version,
+                'Implementation-Vendor' : fixCn(mod_authors),
+                'MixinConfigs'          : 'bcd.mixins.json'
+        ])
+    }
+    finalizedBy 'reobfJar'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

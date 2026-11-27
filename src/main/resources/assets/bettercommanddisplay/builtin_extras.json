@@ -1,0 +1,49 @@
+#mod_id: extras
+#mod_cname: 扩展指令（Baritone / WorldEdit）
+#author: BCD 内置
+#style: 官方
+#game_version: 1.20.1
+# 未注册指令词库：Baritone 的 # 指令与 WorldEdit 的 // 指令。
+# 这些指令不进入原版指令树，但会参与 # 补全与搜索栏检索。
+[
+  {"key": "#goto", "value": "前往坐标 / 玩家 / 方块（Baritone）", "type": "command"},
+  {"key": "#goal", "value": "设置寻路目标", "type": "command"},
+  {"key": "#path", "value": "规划到目标的路径", "type": "command"},
+  {"key": "#mine", "value": "自动挖掘指定方块", "type": "command"},
+  {"key": "#farm", "value": "自动收割/种植", "type": "command"},
+  {"key": "#follow", "value": "跟随玩家或实体", "type": "command"},
+  {"key": "#stop", "value": "停止当前所有任务", "type": "command"},
+  {"key": "#cancel", "value": "取消当前任务", "type": "command"},
+  {"key": "#pause", "value": "暂停当前任务", "type": "command"},
+  {"key": "#resume", "value": "恢复当前任务", "type": "command"},
+  {"key": "#sprint", "value": "切换疾跑模式", "type": "command"},
+  {"key": "#elytra", "value": "鞘翅飞行寻路", "type": "command"},
+  {"key": "#explore", "value": "自动探索地图", "type": "command"},
+  {"key": "#build", "value": "按蓝图自动建造", "type": "command"},
+  {"key": "#tunnel", "value": "自动挖掘隧道", "type": "command"},
+  {"key": "#thisway", "value": "朝当前视线方向前进", "type": "command"},
+  {"key": "#come", "value": "让 Baritone 回到身边", "type": "command"},
+  {"key": "#sel", "value": "选择区域（pos1/pos2）", "type": "command"},
+  {"key": "#invert", "value": "反转选择区域", "type": "command"},
+  {"key": "#repack", "value": "重新打包缓存区块", "type": "command"},
+  {"key": "#setting", "value": "查看/修改 Baritone 设置", "type": "command"},
+  {"key": "#help", "value": "查看 Baritone 指令帮助", "type": "command"},
+  {"key": "//wand", "value": "获取选区工具（WorldEdit）", "type": "command"},
+  {"key": "//pos1", "value": "设置选区第一点", "type": "command"},
+  {"key": "//pos2", "value": "设置选区第二点", "type": "command"},
+  {"key": "//set", "value": "用方块填充选区", "type": "command"},
+  {"key": "//replace", "value": "替换选区内的方块", "type": "command"},
+  {"key": "//walls", "value": "只填充选区四壁", "type": "command"},
+  {"key": "//sphere", "value": "生成实心球", "type": "command"},
+  {"key": "//hsphere", "value": "生成空心球", "type": "command"},
+  {"key": "//cyl", "value": "生成实心圆柱", "type": "command"},
+  {"key": "//hcyl", "value": "生成空心圆柱", "type": "command"},
+  {"key": "//copy", "value": "复制选区", "type": "command"},
+  {"key": "//cut", "value": "剪切选区", "type": "command"},
+  {"key": "//paste", "value": "粘贴剪贴板内容", "type": "command"},
+  {"key": "//rotate", "value": "旋转剪贴板内容", "type": "command"},
+  {"key": "//undo", "value": "撤销上一步操作", "type": "command"},
+  {"key": "//redo", "value": "重做已撤销操作", "type": "command"},
+  {"key": "//schem", "value": "保存/加载结构文件", "type": "command"},
+  {"key": "//brush", "value": "绑定笔刷工具", "type": "command"}
+]
