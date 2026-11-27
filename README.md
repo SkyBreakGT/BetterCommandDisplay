@@ -27,7 +27,7 @@
 ## 快速开始（三步）
 
 1. 装好 Forge 1.20.1（47.2.0+）。
-2. 把 `bettercommanddisplay-1.20.1-0.4.0.jar` 放进 `mods`。
+2. 把 `bettercommanddisplay-1.20.1-1.0.0.jar` 放进 `mods`。
 3. 进一次世界即可使用；要更多词库就把 `.zip` / `.json` 拖进设置界面（`Alt+O`），或按 `Alt+R` 重载。
 
 > 快捷键：`Tab` 补全 · `Alt+R` 重载 · `Alt+O` 设置 · `Alt+B` 搜索 · `Alt+G` 报错 · `Ctrl+N` NBT 生成器 ·右键菜单 ·拖选 Ctrl+C 复制。
@@ -37,7 +37,7 @@
 ## 一、安装
 
 1. 安装 Forge 1.20.1（47.2.0 及以上兼容）。
-2. 把 `bettercommanddisplay-1.20.1-0.4.0.jar` 放进 `.minecraft/mods`。安卓 / FCL：长按 1.20.1 实例 → 管理 → 打开游戏目录 → `mods`，放同一个 jar；模组会把词库预加载延后 6 秒，先让游戏本体加载完，玩家打开聊天时仍会立即提前加载。
+2. 把 `bettercommanddisplay-1.20.1-1.0.0.jar` 放进 `.minecraft/mods`。安卓 / FCL：长按 1.20.1 实例 → 管理 → 打开游戏目录 → `mods`，放同一个 jar；模组会把词库预加载延后 6 秒，先让游戏本体加载完，玩家打开聊天时仍会立即提前加载。
 3. 首次进入世界后，模组自动生成指令模板文件；之后把填写好的词库放进**游戏根目录**的 `bcd-lexicons-<主.次版本>/`（如 `.minecraft/bcd-lexicons-0.4/`，与 `config` 文件夹同级）。放在这里的好处是整合包直接打包整个实例目录时词库会一起带走，玩家解压即用。`config/bettercommanddisplay/` 只保留模板、快照、导出包、点击权重、背景图与版本标记；旧版放在 `config/bettercommanddisplay/lexicons/`、`config/bcd-lexicons-*/` 或散落在数据目录下的词库会在启动时自动迁到新位置。
 
 ## 二、快捷键总表（聊天框内）
