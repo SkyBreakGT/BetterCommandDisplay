@@ -331,11 +331,33 @@ public final class BcdMacroScreen extends Screen {
 
         int by = this.height - 54;
         addRenderableWidget(Button.builder(Component.literal("保存"), b -> save())
-                .bounds(left, by, 150, 20).build());
+                .bounds(left, by, 100, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("试跑"), b -> testRun())
+                .bounds(left + 105, by, 100, 20).build());
         addRenderableWidget(Button.builder(Component.literal("取消"), b -> {
             view = View.LIST;
             rebuildWidgets();
-        }).bounds(left + 160, by, 150, 20).build());
+        }).bounds(left + 210, by, 100, 20).build());
+    }
+
+    // 不落盘直接执行当前草稿内容，用于录制后立即验证效果
+    private void testRun() {
+        syncRows();
+        List<BcdMacroStore.Step> steps = new ArrayList<>();
+        for (StepDraft d : draft) {
+            if (d.command == null || d.command.isBlank()) {
+                continue;
+            }
+            steps.add(new BcdMacroStore.Step(d.command.trim(), Math.max(0, d.delayMs)));
+        }
+        if (steps.isEmpty()) {
+            editError = "至少填写一条内容才能试跑";
+            return;
+        }
+        BcdMacroExecutor.execute(BcdMacroStore.toContent(steps));
+        BetterCommandDisplay.LOGGER.info("[BCD] 宏试跑（{} 段）", steps.size());
+        editError = "";
+        status = "正在试跑，可关闭本界面查看效果";
     }
 
     private void save() {
@@ -344,6 +366,11 @@ public final class BcdMacroScreen extends Screen {
                 : nameBox == null ? "" : nameBox.getValue().trim();
         if (name.isEmpty()) {
             editError = "请先填写宏名称";
+            return;
+        }
+        // 新建（非编辑已有）时禁止覆盖同名宏
+        if (!editExisting && BcdMacroStore.hasKey(name.startsWith("#") ? name : "#" + name)) {
+            editError = "名称已存在，请换一个名称";
             return;
         }
         List<BcdMacroStore.Step> steps = new ArrayList<>();
@@ -431,30 +458,100 @@ public final class BcdMacroScreen extends Screen {
     private void initRecord() {
         int left = this.width / 2 - 155;
         boolean recording = BcdMacroRecorder.isRecording();
-        addRenderableWidget(Button.builder(
-                Component.literal(recording ? "停止并保存为指令宏" : "开始录制指令宏"), b -> {
-                    if (BcdMacroRecorder.isRecording()) {
-                        String name = BcdMacroRecorder.stopAndSave();
-                        status = name == null ? "没有录到指令" : "已保存 " + BcdMacroStore.displayName(name);
-                        view = View.LIST;
-                        selected = name;
-                        scheduleRefresh();
-                    } else {
-                        BcdMacroRecorder.start();
-                        status = "录制中：正常发送指令即可，回来点停止";
-                    }
-                    rebuildWidgets();
-                }).bounds(left, CONTENT_TOP + 30, 310, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("录制按钮宏（进入编辑器）"), b -> {
-            if (BcdMacroRecorder.isRecording()) {
-                BcdMacroRecorder.stopAndSave();
+        boolean paused = BcdMacroRecorder.isPaused();
+
+        Component mainLabel = !recording ? Component.literal("● 开始录制")
+                : paused ? Component.literal("▶ 继续录制") : Component.literal("❚❚ 暂停录制");
+        addRenderableWidget(Button.builder(mainLabel, b -> {
+            if (!BcdMacroRecorder.isRecording()) {
+                BcdMacroRecorder.start();
+                status = "录制中：正常发送指令/聊天即可，回来点「停止并编辑」";
+            } else if (BcdMacroRecorder.isPaused()) {
+                BcdMacroRecorder.resume();
+            } else {
+                BcdMacroRecorder.pause();
             }
-            startNew(true);
-        }).bounds(left, CONTENT_TOP + 56, 310, 20).build());
+            rebuildWidgets();
+        }).bounds(left, CONTENT_TOP + 24, 150, 20).build());
+
+        boolean chat = BcdMacroRecorder.recordChatEnabled();
+        addRenderableWidget(Button.builder(
+                Component.literal(chat ? "记录聊天: 开" : "记录聊天: 关"), b -> {
+                    BcdMacroRecorder.setRecordChat(!BcdMacroRecorder.recordChatEnabled());
+                    rebuildWidgets();
+                }).bounds(left + 158, CONTENT_TOP + 24, 152, 20).build());
+
+        Button stopBtn = Button.builder(Component.literal("■ 停止并编辑"), b -> stopIntoEditor())
+                .bounds(left, CONTENT_TOP + 50, 150, 20).build();
+        stopBtn.active = recording;
+        addRenderableWidget(stopBtn);
+
+        Button cancelBtn = Button.builder(Component.literal("取消录制"), b -> {
+            BcdMacroRecorder.cancel();
+            status = "已取消录制";
+            view = View.LIST;
+            rebuildWidgets();
+        }).bounds(left + 158, CONTENT_TOP + 50, 152, 20).build();
+        cancelBtn.active = recording;
+        addRenderableWidget(cancelBtn);
+
+        Button waitBtn = Button.builder(Component.literal("插入延时 (#wait:500)"), b -> {
+            BcdMacroRecorder.insertStep("#wait: 500");
+            rebuildWidgets();
+        }).bounds(left, CONTENT_TOP + 76, 150, 20).build();
+        waitBtn.active = recording;
+        addRenderableWidget(waitBtn);
+
+        Button coordBtn = Button.builder(Component.literal("记录当前位置"), b -> {
+            BcdMacroRecorder.insertCoord();
+            rebuildWidgets();
+        }).bounds(left + 158, CONTENT_TOP + 76, 152, 20).build();
+        coordBtn.active = recording;
+        addRenderableWidget(coordBtn);
+
         addRenderableWidget(Button.builder(Component.literal("返回"), b -> {
             view = View.LIST;
             rebuildWidgets();
-        }).bounds(left, CONTENT_TOP + 90, 310, 20).build());
+        }).bounds(left, CONTENT_TOP + 110, 310, 20).build());
+    }
+
+    // 停止录制并把步骤载入编辑页，命名查重后进入可视化编辑
+    private void stopIntoEditor() {
+        if (!BcdMacroRecorder.isRecording()) {
+            status = "当前没有在录制";
+            return;
+        }
+        List<BcdMacroStore.Step> steps = BcdMacroRecorder.stop();
+        if (steps.isEmpty()) {
+            status = "没有录到内容";
+            view = View.LIST;
+            rebuildWidgets();
+            return;
+        }
+        editButton = false;
+        editExisting = false;
+        originalName = "";
+        editError = "";
+        translation = "";
+        // 生成不重名的建议名，避免两次录制在同一秒撞名
+        String base = BcdMacroStore.displayName(BcdMacroRecorder.suggestedName());
+        String name = base;
+        int i = 1;
+        while (BcdMacroStore.hasKey("#" + name)) {
+            name = base + "-" + (i++);
+        }
+        draftName = name;
+        draft.clear();
+        for (BcdMacroStore.Step s : steps) {
+            StepDraft d = new StepDraft();
+            d.command = s.command();
+            d.delayMs = s.delayMs();
+            draft.add(d);
+        }
+        compound = draft.size() > 1;
+        rowOffset = 0;
+        view = View.EDIT;
+        rebuildWidgets();
     }
 
     // ── 渲染 ──
@@ -497,10 +594,18 @@ public final class BcdMacroScreen extends Screen {
                         this.height - 64, 0x707070, false);
             }
             case RECORD -> {
-                g.drawCenteredString(this.font, "录制只记录以 / 开头的指令，间隔会自动写入延时",
+                g.drawCenteredString(this.font, "录制会记录 / 指令与普通聊天，间隔自动写成延时",
                         this.width / 2, 36, 0xAAAAAA);
+                if (BcdMacroRecorder.isRecording()) {
+                    long s = BcdMacroRecorder.elapsedMs() / 1000;
+                    String live = BcdMacroRecorder.isPaused() ? "已暂停" : "已录时长";
+                    g.drawCenteredString(this.font,
+                            "● " + live + " " + String.format(Locale.ROOT, "%02d:%02d", s / 60, s % 60)
+                                    + " · " + BcdMacroRecorder.stepCount() + " 步",
+                            this.width / 2, CONTENT_TOP - 6, 0xFF8080);
+                }
                 if (!status.isEmpty()) {
-                    g.drawCenteredString(this.font, status, this.width / 2, CONTENT_TOP, 0xFFFF80);
+                    g.drawCenteredString(this.font, status, this.width / 2, this.height - 96, 0xFFFF80);
                 }
             }
             default -> {

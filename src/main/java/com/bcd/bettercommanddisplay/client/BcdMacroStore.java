@@ -95,28 +95,8 @@ public final class BcdMacroStore {
         if (name == null || name.isBlank() || steps == null || steps.isEmpty()) {
             return false;
         }
-        StringBuilder sb = new StringBuilder();
-        int added = 0;
-        for (Step step : steps) {
-            if (step == null || step.command() == null || step.command().isBlank()) {
-                continue;
-            }
-            if (added > 0) {
-                sb.append(" ||| ");
-                int delay = Math.max(0, Math.min(MAX_DELAY_MS, step.delayMs()));
-                if (delay > 0) {
-                    sb.append("#wait: ").append(delay).append(" ||| ");
-                }
-            }
-            // 指令统一补 /：执行器按前缀区分指令与聊天，宏编辑框允许玩家省略斜杠
-            String cmd = step.command().trim();
-            if (!cmd.startsWith("/") && !cmd.startsWith("#")) {
-                cmd = "/" + cmd;
-            }
-            sb.append(cmd);
-            added++;
-        }
-        if (added == 0) {
+        String content = toContent(steps);
+        if (content.isEmpty()) {
             return false;
         }
         String key = name.trim().startsWith("#") ? name.trim() : "#" + name.trim();
@@ -139,9 +119,36 @@ public final class BcdMacroStore {
             entries.add(e);
         }
         entries.add(new LexiconEntry(key, button ? KIND_BUTTON : KIND_COMMAND, "macro",
-                List.of(), List.of(), sb.toString()));
+                List.of(), List.of(), content));
         write(entries);
         return true;
+    }
+
+    // 把步骤序列化成执行器认识的 "#wait: N ||| /cmd" 字符串；斜杠只在非 # 指令上补齐，
+    // 以 # 开头的内容（#wait/#set/#chat 等控制步）原样保留
+    public static String toContent(List<Step> steps) {
+        StringBuilder sb = new StringBuilder();
+        int added = 0;
+        for (Step step : steps) {
+            if (step == null || step.command() == null || step.command().isBlank()) {
+                continue;
+            }
+            if (added > 0) {
+                sb.append(" ||| ");
+                int delay = Math.max(0, Math.min(MAX_DELAY_MS, step.delayMs()));
+                if (delay > 0) {
+                    sb.append("#wait: ").append(delay).append(" ||| ");
+                }
+            }
+            // 指令统一补 /：执行器按前缀区分指令与聊天，宏编辑框允许玩家省略斜杠
+            String cmd = step.command().trim();
+            if (!cmd.startsWith("/") && !cmd.startsWith("#")) {
+                cmd = "/" + cmd;
+            }
+            sb.append(cmd);
+            added++;
+        }
+        return sb.toString();
     }
 
     public static boolean delete(String name) {
@@ -202,8 +209,8 @@ public final class BcdMacroStore {
         return file == null ? new ArrayList<>() : new ArrayList<>(file.entries());
     }
 
-    // 判断某个宏 key（含 # 前缀）是否已存在
-    private static boolean hasKey(String key) {
+    // 判断某个宏 key（含 # 前缀）是否已存在；供录制保存前做同名防覆盖
+    public static boolean hasKey(String key) {
         if (key == null || key.isBlank()) {
             return false;
         }

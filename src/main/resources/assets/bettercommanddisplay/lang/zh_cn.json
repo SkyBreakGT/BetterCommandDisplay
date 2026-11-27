@@ -130,6 +130,7 @@
   "screen.bcd.record.stop": "■ 停止并保存宏",
   "message.bcd.record_started": "开始录制：正常发送指令，再次点「停止」保存为宏",
   "message.bcd.record_saved": "宏已保存：%s（在搜索面板双击即可执行）",
+  "message.bcd.record_canceled": "宏录制已取消",
   "message.bcd.record_empty": "录制结束：没有录到任何指令",
   "message.bcd.record_failed": "宏保存失败，请查看日志",
   "hud.bcd.warn.url": "警告：外部网页链接，确认来源再点击",

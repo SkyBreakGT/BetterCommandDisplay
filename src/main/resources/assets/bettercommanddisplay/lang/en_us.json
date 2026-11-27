@@ -130,6 +130,7 @@
   "screen.bcd.record.stop": "■ Stop & save macro",
   "message.bcd.record_started": "Recording: send commands normally, click Stop to save",
   "message.bcd.record_saved": "Macro saved: %s (double-click in the search panel to run)",
+  "message.bcd.record_canceled": "Macro recording canceled",
   "message.bcd.record_empty": "Recording stopped: no commands captured",
   "message.bcd.record_failed": "Failed to save macro, check the log",
   "hud.bcd.warn.url": "Warning: external link — verify the source before clicking",

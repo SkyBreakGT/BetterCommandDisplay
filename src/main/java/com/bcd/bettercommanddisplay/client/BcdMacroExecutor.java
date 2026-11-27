@@ -34,6 +34,8 @@ public final class BcdMacroExecutor {
     private static final Map<String, String> VARS = new HashMap<>();
     // 循环总步数上限：防止写错循环次数把游戏刷死
     private static final int MAX_LOOP_STEPS = 5000;
+    // 运行代号：stopAll() 自增使所有在跑的宏失效，实现中途停止
+    private static final java.util.concurrent.atomic.AtomicLong GEN = new java.util.concurrent.atomic.AtomicLong();
     private static final Pattern NUM_COND = Pattern.compile(
             "^(health|hp|food|xp|level|air|oxygen)\\s*(>=|<=|>|<|==)\\s*(\\d+(?:\\.\\d+)?)$");
     private static final Pattern ITEM_COND = Pattern.compile(
@@ -116,6 +118,8 @@ public final class BcdMacroExecutor {
         final ArrayDeque<int[]> loops = new ArrayDeque<>();
         final Map<Integer, Integer> loopEnds;
         final Map<Integer, Integer> loopStarts;
+        // 本运行的代号：与 GEN 不一致说明已被 stopAll 中止
+        final long gen;
         int index;
         boolean active = true;
         int steps = 0;
@@ -127,11 +131,22 @@ public final class BcdMacroExecutor {
             this.parts = parts;
             this.loopEnds = loopEnds;
             this.loopStarts = loopStarts;
+            this.gen = GEN.get();
         }
+    }
+
+    // 中止所有正在执行的宏（含等待中的延时段）；不影响后续新启动的宏
+    public static void stopAll() {
+        GEN.incrementAndGet();
+        BetterCommandDisplay.LOGGER.info("[BCD] 已停止所有正在执行的宏");
     }
 
     private static void step(Run r) {
         while (r.index < r.parts.size()) {
+            // 被 stopAll() 中止：立即退出，不再发送后续段
+            if (r.gen != GEN.get()) {
+                return;
+            }
             String raw = r.parts.get(r.index++).trim();
             String low = raw.toLowerCase(Locale.ROOT);
 
@@ -212,6 +227,19 @@ public final class BcdMacroExecutor {
             // 坐标/变量：#set: home ~ ~1 ~ 记录当前位置，后续 $home 替换成绝对坐标
             if (low.startsWith("#set:")) {
                 setVar(r, raw.substring(5).trim());
+                continue;
+            }
+            // #chat: 文本 —— 把后面的内容当作普通聊天发出（宏录制普通聊天时用）
+            if (low.startsWith("#chat:")) {
+                if (!r.active) {
+                    continue;
+                }
+                if (!alive(r)) {
+                    return;
+                }
+                String text = applyVars(raw.substring(6).trim());
+                BcdLog.command("宏发送聊天", text);
+                r.mc.player.connection.sendChat(text);
                 continue;
             }
             if (!alive(r)) {

@@ -322,14 +322,9 @@ public class BcdConfigScreen extends Screen {
         addToggle("screen.bcd.dense_merge", BcdConfig.DENSE_MERGE, cx + 5, tg + 200);
         addToggle("screen.bcd.dense_show_raw", BcdConfig.DENSE_SHOW_RAW, cx - 155, tg + 224);
         addScroll(new ColorWheel(cx + 5, tg + 224, 62));
-        // 宏录制：点一下开始记录玩家发送的指令，再点一下停止并自动保存为带 #wait 的宏
-        addScroll(Button.builder(recordLabel(), b -> {
-            if (BcdMacroRecorder.isRecording()) {
-                BcdMacroRecorder.stopAndSave();
-            } else {
-                BcdMacroRecorder.start();
-            }
-            b.setMessage(recordLabel());
+        // 宏与录制：打开宏管理界面（含完整录制 / 暂停 / 编辑 / 试跑）
+        addScroll(Button.builder(Component.literal("宏与录制…"), b -> {
+            this.minecraft.setScreen(new BcdMacroScreen(this));
         }).bounds(cx - 155, tg + 248, 150, 20).build());
         // UI 主题分享码：复制当前配色/透明度，或从剪贴板导入他人主题。
         // 调色环占右列 224~286，这一行必须排在它下面，否则按钮会盖住环的下半圈
@@ -564,11 +559,6 @@ public class BcdConfigScreen extends Screen {
     private static Component regenLabel() {
         return Component.translatable("screen.bcd.regen_level",
                 Component.translatable("screen.bcd.regen." + regenLevel));
-    }
-
-    private static Component recordLabel() {
-        return Component.translatable(BcdMacroRecorder.isRecording()
-                ? "screen.bcd.record.stop" : "screen.bcd.record.start");
     }
 
     private static Button.Builder toggleButton(String key, boolean current, Button.OnPress onPress) {

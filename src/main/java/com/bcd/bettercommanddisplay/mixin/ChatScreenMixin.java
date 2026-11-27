@@ -212,6 +212,9 @@ public abstract class ChatScreenMixin extends Screen {
         if (sub.equalsIgnoreCase("reset")) {
             BcdFloatPanels.resetLayout();
             msg = Component.translatable("message.bcd.layout_reset");
+        } else if (sub.equalsIgnoreCase("stop")) {
+            BcdMacroExecutor.stopAll();
+            msg = Component.literal("已停止所有正在执行的宏");
         } else if (sub.regionMatches(true, 0, "ui ", 0, 3)) {
             boolean ok = BcdThemeShare.importCode(sub.substring(3).trim());
             msg = Component.translatable(ok ? "message.bcd.theme_imported" : "message.bcd.theme_import_fail");
@@ -587,6 +590,7 @@ public abstract class ChatScreenMixin extends Screen {
             }
             BcdHudOverlay.renderChatLayer(g);
             bcd$macroButton(g, mx, my);
+            BcdMacroRecorder.renderHud(g);
             bcd$dangerHover(g, mx, my);
             bcd$resolvePendingClick(mx, my);
             bcd$checkLongPress(mx, my);
