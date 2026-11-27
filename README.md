@@ -9,7 +9,7 @@
 - **许可证**：MIT
 - **开发日志**：[CHANGELOG.md](CHANGELOG.md)（功能变更随版本同步更新）
 - **仓库**：GitHub（发布后附链接）/ Issues 反馈同址
-- **反馈交流**：QQ 群 1131939621
+- **反馈交流**：QQ 群 [1131939621](https://qm.qq.com/q/1131939621)
 - **加载器支持**：当前首发 Forge 1.20.1；Fabric / NeoForge 暂未适配，欢迎 PR
 - **兼容性**：与 IMBlocker、NoChatReports、JEI、Jade、Xaero 系列、Embeddium/Oculus、Sinytra Connector、mixin-booster 等主流客户端模组同装；模组内不使用 `@Redirect` / `@ModifyArgs`，只使用可叠加的 `@Inject` / `@ModifyArg`，不会独占原版调用点，也不会生成 synthetic 注入类；Mixin 采用容错模式，被其它模组改动目标方法导致注入失败时对应功能自动跳过，不会导致游戏崩溃
 - **原生国际化**：内置 `zh_cn` / `en_us` 界面语言文件，跟随游戏语言设置自动切换；报错翻译规则同为双语（中/英按游戏语言选择）
