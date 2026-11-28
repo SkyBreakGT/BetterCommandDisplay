@@ -1,37 +1,37 @@
-# BCD 语义检索扩展 (bcd-llm-addon)
+# BCD 语义检索扩展
 
-BetterCommandDisplay 的可选扩展包。主模组通过 SPI 接入，本扩展包负责真正落地三类 AI 能力：
+[更好的聊天与指令](https://github.com/SkyBreakGT/BetterCommandDisplay) 的可选扩展，装上以后主模组才有下面这些能力：
 
-- **本地语义检索**：加载 BGE-small-zh-v1.5 INT8 模型（ONNX Runtime），对本地词库做中文语义搜索与重排，全程离线、不联网（`BgeSemanticProvider` / `BgeEmbeddingProvider`）
-- **LLM 翻译 / 对话**：主模组「聊天翻译」模式在这里真正调用模型，支持 Anthropic、OpenAI 兼容接口与 BCD 官方聊天接口（`LlmTranslateProvider` / `ChatRouter` / `ProviderRegistry`）
-- **本地代理**：可选，只监听回环地址，配置里 `enabled=true` 才启动（`ProxyServer`）
+- **本地语义搜索**：用一个小型中文向量模型（BGE-small-zh-v1.5）帮词库做语义匹配，搜「给我一把能挖矿的镐子」这类话也能找到 `/give` 之类；模型在本机跑，不联网。
+- **AI 翻译与对话**：主模组的聊天翻译模式由这里真正调用模型，可以接 Anthropic、OpenAI 兼容接口，也可以接官方提供的聊天服务。
+- **本地代理**：可选，默认关闭，只有手动打开后才在 127.0.0.1 上起一个端口。
 
-## 依赖
+## 怎么装
 
-- 主模组：[BetterCommandDisplay](../../README.md)（编译时依赖，运行时需同时安装）
-- Minecraft 1.20.1 + Forge 47.2.0
-- ONNX Runtime 1.18.x（通过 jar-in-jar 打进本扩展包，无需单独安装）
+去 [Releases](https://github.com/SkyBreakGT/BetterCommandDisplay/releases) 下载 `bcd_llm_addon-1.20.1-1.0.0-all.jar`，和主模组一起放进 `mods`。这个 jar 里已经带好了运行库，不用再装别的东西。
 
-## 构建
+要求：Minecraft 1.20.1 + Forge，并且装好主模组。
 
-本扩展包是主仓库里的独立 Gradle 子项目，编译时把主模组 jar 作为依赖（默认从 `../../build/libs/` 读取）。
+## 用之前要知道
+
+- 语义搜索由主模组的搜索设置控制，第一次用会提示下载模型（约 60 MB），下完就一直在本地。
+- AI 翻译要先在设置里选服务商、填地址和密钥，密钥只存在你本机。
+- 如果游戏里同时装了别的带同名运行库的模组，扩展包会检测到并自动停用语义搜索，不会让游戏崩；想强制开启可以加启动参数 `-Dbcd.llm.ignoreOrtConflict=true`。
+
+## 自己编译
+
+这个扩展是主仓库里的子项目，编译前需要先有主模组的 jar：
 
 ```bash
-# 1) 先在仓库根目录构建主模组
+# 在仓库根目录
 ./gradlew build
 
-# 2) 再进扩展包目录构建
+# 再进扩展目录
 cd addons/bcd-llm-addon
 ./gradlew build
 ```
 
-产物：`build/libs/bcd_llm_addon-1.20.1-1.0.0-all.jar`（含 ONNX Runtime 的 fat jar，安装时只放这一个 jar）。
-
-## 使用
-
-- 装好主模组与本扩展包后，进游戏打开主模组设置 → 找到「语义检索 / LLM 翻译」相关项。
-- 本地语义检索由主模组的 `smartSearch` 开关控制，模型首次使用时会自动下载 BGE 模型。
-- LLM 翻译需在扩展包设置里选择服务商并配置地址 / 密钥（密钥走本地安全存储，不上传）。
+产物在 `build/libs/`，选 `-all.jar` 那个。
 
 ## 许可证
 
