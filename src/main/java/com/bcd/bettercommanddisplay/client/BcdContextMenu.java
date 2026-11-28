@@ -72,7 +72,7 @@ public class BcdContextMenu extends Screen {
         }
         if (hit != null && !hit.key().isBlank()) {
             String key = hit.key();
-            groups.add(new Group("词条操作", List.of(
+            List<Entry> wordOps = new ArrayList<>(List.of(
                     new Entry("执行指令：" + key, () -> executeKey(key)),
                     new Entry("填入输入框", () -> {
                         if (Minecraft.getInstance().screen instanceof ChatScreenAccessor a
@@ -81,7 +81,12 @@ public class BcdContextMenu extends Screen {
                         }
                     }),
                     new Entry("复制指令", () -> BcdChatSelection.clipboard(key)),
-                    new Entry("绑定为宏", () -> bindMacro(key)))));
+                    new Entry("绑定为宏", () -> bindMacro(key))));
+            // 指令词条且能定位到可写回的词库文件时，才提供手动归类
+            if (BcdClassifyScreen.classifiable(key)) {
+                wordOps.add(new Entry("归类到模组", () -> openClassify(key)));
+            }
+            groups.add(new Group("词条操作", wordOps));
         }
         boolean hasSrc = !copySource.isBlank();
         // 宏：把输入框里已经写好的指令一键收藏为指令宏 / 按钮宏，或直接打开宏列表
@@ -209,6 +214,10 @@ public class BcdContextMenu extends Screen {
             this.minecraft.player.displayClientMessage(
                     Component.translatable("message.bcd.bound", cmd.split(" ")[0]), false);
         }
+    }
+
+    private void openClassify(String key) {
+        this.minecraft.setScreen(new BcdClassifyScreen(BcdChatScreen.restore(parent), key));
     }
 
     private void appendToInput(String text) {

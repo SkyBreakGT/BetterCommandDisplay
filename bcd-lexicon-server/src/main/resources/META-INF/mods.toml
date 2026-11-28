@@ -1,0 +1,24 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="bcd_lexicon_server"
+version="${mod_version}"
+displayName="BCD 词库下发（服务端）"
+description="BetterCommandDisplay 的服务端配套模组：玩家登录时把服务器词库推给客户端。"
+authors="SkyBreakGT（星绒工作室）"
+
+[[dependencies.bcd_lexicon_server]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="SERVER"
+
+[[dependencies.bcd_lexicon_server]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.21)"
+    ordering="NONE"
+    side="SERVER"

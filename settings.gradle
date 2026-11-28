@@ -13,3 +13,5 @@ plugins {
 }
 
 rootProject.name = 'BetterCommandDisplay'
+
+include 'bcd-lexicon-server'

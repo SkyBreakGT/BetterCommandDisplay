@@ -26,6 +26,8 @@ public class BetterCommandDisplay {
             ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
                     () -> new ConfigScreenHandler.ConfigScreenFactory(
                             (mc, parent) -> new BcdConfigScreen(parent)));
+            // 双端词库下发：注册接收服务端词库的网络通道（服务端配套模组负责推送）
+            com.bcd.bettercommanddisplay.network.BcdNetwork.register();
         }
         LOGGER.info("[BCD] 更好的聊天与指令已加载");
     }
