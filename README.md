@@ -40,16 +40,16 @@
 
 ## 二、快捷键
 
-| 按键 | 作用 |
-|---|---|
-| `Tab` | 补全当前词（先查词库，再查服务器指令树，最后按中文反查） |
-| `Alt+R` | 重载词库，聊天栏会提示加载了多少条（任何界面都能按） |
-| `Alt+O` | 打开设置 |
-| `Alt+B` | 开关搜索浮动框 |
-| `Alt+G` | 开关报错浮动框 |
-| `Ctrl+C` | 复制聊天里选中的文字 |
-| 鼠标右键 | 聊天菜单 |
-| `*` 开头 | 输入 `*/tp xxx` 回车，星号会被去掉，当普通聊天发出去，不执行指令 |
+| 按键       | 作用                                     |
+| -------- | -------------------------------------- |
+| `Tab`    | 补全当前词（先查词库，再查服务器指令树，最后按中文反查）           |
+| `Alt+R`  | 重载词库，聊天栏会提示加载了多少条（任何界面都能按）             |
+| `Alt+O`  | 打开设置                                   |
+| `Alt+B`  | 开关搜索浮动框                                |
+| `Alt+G`  | 开关报错浮动框                                |
+| `Ctrl+C` | 复制聊天里选中的文字                             |
+| 鼠标右键     | 聊天菜单                                   |
+| `*` 开头   | 输入 `*/tp xxx` 回车，星号会被去掉，当普通聊天发出去，不执行指令 |
 
 这几个键都能在「选项 → 控制 → 按键绑定」里改，分类叫「更好的聊天与指令」。默认用 `Alt` 是因为原版的冲突检测不看修饰键，用 `Ctrl` 会被判成和疾跑冲突、`E`/`B` 会和背包冲突，整排标红看着难受。
 
@@ -245,14 +245,14 @@
 ]
 ```
 
-| 字段 | 必填 | 说明 |
-|---|---|---|
-| `key` | 是 | 指令词（`/tp`）或宏（`#home`） |
-| `value` | 是 | 中文释义 |
-| `type` | 否 | `command`（默认）/ `macro` / `item` / `entity`，决定搜索里的分类 |
-| `cmd` | 宏必填 | 宏实际执行的指令，`|||` 分隔多条 |
-| `nbt_schema` | 否 | NBT 结构提示，`a.b` 表示嵌套，输入到 `{` 时弹出来 |
-| `id_segments` | 否 | ID 分段声明，参与补全排序；不写就按 `namespace:path` 处理 |
+| 字段            | 必填  | 说明                                                  |
+| ------------- | --- | --------------------------------------------------- |
+| `key`         | 是   | 指令词（`/tp`）或宏（`#home`）                               |
+| `value`       | 是   | 中文释义                                                |
+| `type`        | 否   | `command`（默认）/ `macro` / `item` / `entity`，决定搜索里的分类 |
+| `cmd`         | 宏必填 | 宏实际执行的指令，`                                          |
+| `nbt_schema`  | 否   | NBT 结构提示，`a.b` 表示嵌套，输入到 `{` 时弹出来                    |
+| `id_segments` | 否   | ID 分段声明，参与补全排序；不写就按 `namespace:path` 处理             |
 
 按 `Alt+R` 就能重载，不用重启游戏。JSON 写错了也不会崩，模组会用正则把能救的条目捞出来并记下行号。原版和服务器模板进世界自动生成，不用手建。
 
@@ -260,44 +260,44 @@
 
 配置文件是 `config/bettercommanddisplay-client.toml`，平时用 `Alt+O` 改就行。设置界面分翻译条、补全、搜索、复制、聊天、强制功能、词库与工具、独立开关、平台与界面几块，点一下立刻生效，不用重启。
 
-| 配置 | 默认 | 说明 |
-|---|---|---|
-| `enableHints` | `true` | 翻译条总开关 |
-| `barShowOriginal` | `true` | 译文前面显示原指令，带渐变竖线 |
-| `barMatchInput` | `true` | 翻译条背景跟着输入栏走，关掉后用 `hudAlpha` 自己调 |
-| `hudAlpha` | `180` | 自定义背景的不透明度（64~255） |
-| `maxSuggestions` | `8` | Tab 补全最多几个候选（1~16） |
-| `escapeAsterisk` | `true` | `*` 防误触转义 |
-| `copyTarget` | `2` | 复制到哪：0 输入框 / 1 剪贴板 / 2 两个都要 |
-| `colorValue` | 绿 | 释义颜色 |
-| `clientFallback` | `true` | 服务器没有的指令，本地词库有也照样补全 |
-| `smartSearch` | `true` | 本地中文语义搜索，关掉退回普通匹配 |
-| `searchClickWeight` | `true` | 点得多的词条排前面 |
-| `suggestionGloss` | `true` | 补全列表后面显示释义 |
-| `showHiddenEntities` | `false` | 把 `player`、`marker` 这些隐藏实体也补进列表 |
-| `entityHighlight` | `true` | 输入 `type=` 时高亮对应实体 |
-| `copyKeepFormatting` | `false` | 复制时保留颜色格式（只认 16 色） |
-| `copyStripAsterisk` | `false` | 复制时去掉行首的 `*` |
-| `spamCollapse` | `true` | 连续重复的消息合并成一条带 `×N` |
-| `draftPersist` | `true` | 聊天意外关掉后，重开能找回没发的草稿 |
-| `inputMaxLength` | `1024` | 输入框字数上限（原版 256） |
-| `disabledLexicons` | `[]` | 不加载的词库列表 |
-| `panelAnimation` | `true` | 浮动框动画 |
-| `backgroundImage` | `false` | 浮动框用自定义背景图 |
-| `configBgImage` | `false` | 设置界面用自定义背景图 |
-| `configBgAlpha` | `220` | 设置界面背景不透明度（0~255） |
-| `configBgColor` | `101014` | 界面与浮动框背景底色 |
-| `configBgColor2` | 空 | 界面背景底部渐变色，空或与底色相同为纯色 |
-| `themeColor` | `60E060` | 主题色 |
-| `availYesColor` | `40E060` | 词条「可用」标记颜色 |
-| `availNoColor` | `E04040` | 词条「不可用」标记颜色 |
-| `enableSearchPanel` | `true` | 搜索浮动框总开关，按 × 关闭后写回 false |
-| `enableErrorPanel` | `true` | 报错浮动框总开关，按 × 关闭后写回 false |
-| `packsEnabled` | `true` | 自动装配 `config/bettercommanddisplay/packs/` 离线包 |
-| `lexiconUpdateUrl` | 词库站清单 | 「检查更新」拉取的清单地址，留空隐藏按钮 |
-| `uploadApiKey` | 空 | 词库站 API Key，词库编辑器「投稿」使用 |
-| `perfMode` | `0` | 性能模式：0 自动 / 1 关 / 2 强制开 |
-| `logCommandContent` | `false` | 日志里记完整指令，默认只记开头和长度 |
+| 配置                   | 默认       | 说明                                            |
+| -------------------- | -------- | --------------------------------------------- |
+| `enableHints`        | `true`   | 翻译条总开关                                        |
+| `barShowOriginal`    | `true`   | 译文前面显示原指令，带渐变竖线                               |
+| `barMatchInput`      | `true`   | 翻译条背景跟着输入栏走，关掉后用 `hudAlpha` 自己调               |
+| `hudAlpha`           | `180`    | 自定义背景的不透明度（64~255）                            |
+| `maxSuggestions`     | `8`      | Tab 补全最多几个候选（1~16）                            |
+| `escapeAsterisk`     | `true`   | `*` 防误触转义                                     |
+| `copyTarget`         | `2`      | 复制到哪：0 输入框 / 1 剪贴板 / 2 两个都要                   |
+| `colorValue`         | 绿        | 释义颜色                                          |
+| `clientFallback`     | `true`   | 服务器没有的指令，本地词库有也照样补全                           |
+| `smartSearch`        | `true`   | 本地中文语义搜索，关掉退回普通匹配                             |
+| `searchClickWeight`  | `true`   | 点得多的词条排前面                                     |
+| `suggestionGloss`    | `true`   | 补全列表后面显示释义                                    |
+| `showHiddenEntities` | `false`  | 把 `player`、`marker` 这些隐藏实体也补进列表               |
+| `entityHighlight`    | `true`   | 输入 `type=` 时高亮对应实体                            |
+| `copyKeepFormatting` | `false`  | 复制时保留颜色格式（只认 16 色）                            |
+| `copyStripAsterisk`  | `false`  | 复制时去掉行首的 `*`                                  |
+| `spamCollapse`       | `true`   | 连续重复的消息合并成一条带 `×N`                            |
+| `draftPersist`       | `true`   | 聊天意外关掉后，重开能找回没发的草稿                            |
+| `inputMaxLength`     | `1024`   | 输入框字数上限（原版 256）                               |
+| `disabledLexicons`   | `[]`     | 不加载的词库列表                                      |
+| `panelAnimation`     | `true`   | 浮动框动画                                         |
+| `backgroundImage`    | `false`  | 浮动框用自定义背景图                                    |
+| `configBgImage`      | `false`  | 设置界面用自定义背景图                                   |
+| `configBgAlpha`      | `220`    | 设置界面背景不透明度（0~255）                             |
+| `configBgColor`      | `101014` | 界面与浮动框背景底色                                    |
+| `configBgColor2`     | 空        | 界面背景底部渐变色，空或与底色相同为纯色                          |
+| `themeColor`         | `60E060` | 主题色                                           |
+| `availYesColor`      | `40E060` | 词条「可用」标记颜色                                    |
+| `availNoColor`       | `E04040` | 词条「不可用」标记颜色                                   |
+| `enableSearchPanel`  | `true`   | 搜索浮动框总开关，按 × 关闭后写回 false                      |
+| `enableErrorPanel`   | `true`   | 报错浮动框总开关，按 × 关闭后写回 false                      |
+| `packsEnabled`       | `true`   | 自动装配 `config/bettercommanddisplay/packs/` 离线包 |
+| `lexiconUpdateUrl`   | 词库站清单    | 「检查更新」拉取的清单地址，留空隐藏按钮                          |
+| `uploadApiKey`       | 空        | 词库站 API Key，词库编辑器「投稿」使用                       |
+| `perfMode`           | `0`      | 性能模式：0 自动 / 1 关 / 2 强制开                       |
+| `logCommandContent`  | `false`  | 日志里记完整指令，默认只记开头和长度                            |
 
 ## 六、补全机制
 
@@ -355,4 +355,10 @@ gradlew.bat runClient  :: 开一个开发用客户端试试
 
 ## 许可证
 
-[MIT License](LICENSE)。随便用、随便改、随便发；词库内容版权归各自的作者。
+本项目采用 [MIT License](LICENSE) 开源。
+
+在遵守 MIT 许可证条款的前提下，你可以自由使用、修改、分发本项目，包括商业用途。分发时须保留原始版权声明和许可证全文。
+
+词库文件（`bcd-lexicons-*` 目录、`themes/` 目录及通过词库站下载的内容）的著作权归各自的作者所有，不自动适用本项目的 MIT 许可证。使用、修改或再分发他人词库前，请先取得作者许可，并保留词库头部的 `#author` 声明。
+
+「Minecraft」「Forge」等名称与商标归 Mojang Studios 及相关权利人所有，本项目与 Mojang Studios 无隶属关系。
