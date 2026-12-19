@@ -19,6 +19,7 @@ public final class BcdHashSuggestions {
 
     private static List<BcdSuggestionEngine.Match> items = List.of();
     private static String lastQuery = "";
+    private static boolean suppressed;
     private static int selected = 0;
     private static double scrollOffset = 0;
 
@@ -45,6 +46,20 @@ public final class BcdHashSuggestions {
 
     public static boolean isOpen() {
         return !items.isEmpty();
+    }
+
+    public static void suppressByVanilla() {
+        suppressed = true;
+        items = List.of();
+        lastQuery = "";
+    }
+
+    public static void clearSuppressed() {
+        suppressed = false;
+    }
+
+    public static boolean isSuppressed() {
+        return suppressed;
     }
 
     public static int selectedIndex() {

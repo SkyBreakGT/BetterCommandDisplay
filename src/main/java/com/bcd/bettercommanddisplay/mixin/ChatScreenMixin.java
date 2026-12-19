@@ -332,6 +332,9 @@ public abstract class ChatScreenMixin extends Screen {
             String trimmed = value.trim();
             boolean commandInput = trimmed.startsWith("/");
             boolean hashInput = trimmed.startsWith("#");
+            if (hashInput && BcdHashSuggestions.isSuppressed()) {
+                return;
+            }
             if (hashInput && BcdHashSuggestions.isOpen()) {
                 String pick = BcdHashSuggestions.acceptSelected();
                 if (pick != null) {
@@ -528,9 +531,14 @@ public abstract class ChatScreenMixin extends Screen {
     private void bcd$renderOverlay(GuiGraphics g, int mx, int my, float pt, CallbackInfo ci) {
         try {
             String inp = this.input.getValue();
-            BcdHashSuggestions.refresh(inp);
-            if (BcdHashSuggestions.isOpen()) {
-                BcdHashSuggestions.render(g, (ChatScreen) (Object) this);
+            if (BcdVanillaSuggestions.current() != null) {
+                BcdHashSuggestions.suppressByVanilla();
+            } else {
+                BcdHashSuggestions.clearSuppressed();
+                BcdHashSuggestions.refresh(inp);
+                if (BcdHashSuggestions.isOpen()) {
+                    BcdHashSuggestions.render(g, (ChatScreen) (Object) this);
+                }
             }
             BcdHudOverlay.renderChatLayer(g);
             bcd$macroButton(g, mx, my);
