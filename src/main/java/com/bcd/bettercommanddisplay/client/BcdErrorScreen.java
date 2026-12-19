@@ -33,14 +33,15 @@ public class BcdErrorScreen extends Screen {
 
     @Override
     protected void init() {
-        panelW = Math.min(350, Math.max(240, this.width - 4));
-        panelH = Math.max(130, Math.min(this.height - 100, 240));
+        panelW = Math.min(350, Math.max(1, this.width - 4));
+        panelH = Math.min(Math.max(100, this.height - 100), Math.max(96, this.height - 16));
+        panelH = Math.min(panelH, 240);
         if (px < 0 || py < 0) {
             px = this.width - panelW - 8;
-            py = Math.max(16, this.height - 44 - panelH);
+            py = Math.max(4, this.height - panelH - 44);
         }
-        px = Math.max(2, Math.min(this.width - panelW - 2, px));
-        py = Math.max(2, Math.min(this.height - 70, py));
+        px = Math.max(2, Math.min(Math.max(2, this.width - panelW - 2), px));
+        py = Math.max(2, Math.min(Math.max(2, this.height - panelH - 4), py));
 
         int bw = bottomButtonW();
         copyBtn = Button.builder(Component.translatable("screen.bcd.error.copy"), b -> {
@@ -224,7 +225,7 @@ public class BcdErrorScreen extends Screen {
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
         if (dragging) {
             px = Math.max(2, Math.min(this.width - panelW - 2, (int) mouseX - dragOffX));
-            py = Math.max(2, Math.min(this.height - 70, (int) mouseY - dragOffY));
+            py = Math.max(2, Math.min(Math.max(2, this.height - panelH - 4), (int) mouseY - dragOffY));
             for (AbstractWidget w : new AbstractWidget[]{copyBtn, clearBtn, closeBtn}) {
                 if (w != null) {
                     w.setFocused(false);

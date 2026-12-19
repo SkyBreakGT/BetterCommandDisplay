@@ -56,9 +56,9 @@ public final class BcdNbtPanel {
         int maxRows = net.minecraft.client.gui.screens.Screen.hasShiftDown() ? 24 : VISIBLE;
         int allowed = Math.max(1, (b[1] - 6) / ROW);
         rows = empty ? 1 : Math.min(Math.min(maxRows, tags.size()), allowed);
-        pw = Math.max(120, Math.min(360, b[2] - b[0]));
+        pw = Math.min(Math.max(120, Math.min(360, b[2] - b[0])), Math.max(40, screenWidth - 4));
         int h = HEAD + rows * ROW + 3;
-        px = b[0];
+        px = Math.max(2, Math.min(b[0], Math.max(2, screenWidth - pw - 2)));
         py = Math.max(2, b[1] - h - 4);
         visible = true;
 

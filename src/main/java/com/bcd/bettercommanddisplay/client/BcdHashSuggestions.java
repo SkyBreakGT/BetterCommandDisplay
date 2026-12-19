@@ -121,8 +121,8 @@ public final class BcdHashSuggestions {
             inputY = screen.height - 32;
             inputW = 360;
         }
-        int listW = Math.max(60, Math.min(Math.max(200, inputW), screen.width - 4));
-        int listX = Math.max(2, Math.min(inputX + 4, screen.width - listW - 2));
+        int listW = Math.min(Math.max(60, Math.max(200, inputW)), Math.max(1, screen.width - 4));
+        int listX = Math.max(2, Math.min(inputX + 4, Math.max(2, screen.width - listW - 2)));
         int visible = Math.min(MAX_ROWS, items.size());
         int listH = visible * ROW_H + 4;
         int listY = inputY - listH - 2;
@@ -132,6 +132,7 @@ public final class BcdHashSuggestions {
                 listY = Math.max(2, screen.height - listH - 2);
             }
         }
+        listY = Math.max(2, Math.min(listY, Math.max(2, screen.height - listH - 2)));
         return new int[]{listX, listY, listW, listH};
     }
 

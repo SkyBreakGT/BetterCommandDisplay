@@ -237,6 +237,10 @@ public final class BcdFloatPanels {
             errorX = Math.max(2, screenWidth - W - 8);
             errorY = searchOpen ? 16 + SEARCH_H + 6 : 16;
         }
+        searchX = clamp(searchX, 2, Math.max(2, screenWidth - W - 2));
+        searchY = clamp(searchY, 2, Math.max(2, screenHeight - searchPanelHeight() - 2));
+        errorX = clamp(errorX, 2, Math.max(2, screenWidth - W - 2));
+        errorY = clamp(errorY, 2, Math.max(2, screenHeight - errorPanelHeight() - 2));
         if (searchDrag) {
             if (left) {
                 searchX = clamp((int) mx - searchOffX, 2, Math.max(2, screenWidth - W - 2));
@@ -257,11 +261,11 @@ public final class BcdFloatPanels {
         }
 
         if (searchProg > 0.01f) {
-            searchY = Math.min(searchY, Math.max(2, screenHeight - searchPanelHeight() - 2));
+            searchY = clamp(searchY, 2, Math.max(2, screenHeight - searchPanelHeight() - 2));
             renderSearch(g, font, mc, mx, my, ease(searchProg));
         }
         if (errorProg > 0.01f) {
-            errorY = Math.min(errorY, Math.max(2, screenHeight - errorPanelHeight() - 2));
+            errorY = clamp(errorY, 2, Math.max(2, screenHeight - errorPanelHeight() - 2));
             renderError(g, font, mc, mx, my, ease(errorProg));
         }
         if (pendingHoverTip != null) {
