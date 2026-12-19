@@ -12,13 +12,13 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
-// 全局 TTS 播报（v7.0 §5.3）。
-// 走系统语音引擎：Windows 用 PowerShell 调 System.Speech（SAPI），其它平台静默跳过。
+// 全局 TTS 播报（v7.0 §5.3）
+// 走系统语音引擎：Windows 用 PowerShell 调 System.Speech（SAPI），其它平台静默跳过
 // 设计要点：
-//  1. 单线程队列 + 上限，刷屏时直接丢弃新请求，绝不堆积进程；
-//  2. 文本用 Base64 传入 PowerShell，避免引号/中文/特殊字符造成命令注入；
-//  3. 每条朗读有超时，超时强制结束子进程；
-//  4. 配置未加载或关闭时完全不产生线程与进程。
+//  1. 单线程队列 + 上限，刷屏时直接丢弃新请求，绝不堆积进程
+//  2. 文本用 Base64 传入 PowerShell，避免引号/中文/特殊字符造成命令注入
+//  3. 每条朗读有超时，超时强制结束子进程
+//  4. 配置未加载或关闭时完全不产生线程与进程
 public final class BcdTts {
 
     private static final boolean WINDOWS =

@@ -2,9 +2,9 @@ package com.bcd.bettercommanddisplay.client;
 
 import java.util.concurrent.atomic.AtomicLong;
 
-// 令牌桶限流：限制第三方模组通过开放 API 高频读取词库。
-// 不依赖任何调度线程，纯原子计数 + 时间差补充令牌，开销极低。
-// 用法：tryAcquire() 成功才放行，失败直接返回空结果/缓存，不抛异常。
+// 令牌桶限流：限制第三方模组通过开放 API 高频读取词库
+// 不依赖任何调度线程，纯原子计数 + 时间差补充令牌，开销极低
+// 用法：tryAcquire() 成功才放行，失败直接返回空结果/缓存，不抛异常
 public final class BcdRateLimiter {
     private final double perSecond;
     private final double burst;

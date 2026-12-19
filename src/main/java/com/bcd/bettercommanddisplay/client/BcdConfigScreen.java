@@ -45,7 +45,7 @@ public class BcdConfigScreen extends Screen {
         scrollWidgets.clear();
         baseY.clear();
         int cx = this.width / 2;
-        // 内容区起始 Y：自适应屏幕高度。矮屏（横屏手机）至少 32 保证不顶到标题；
+        // 内容区起始 Y：自适应屏幕高度。矮屏（横屏手机）至少 32 保证不顶到标题
         // 高屏（4K）封顶 64，避免顶部留一大段空白、内容被挤到画面下方
         top = Math.max(32, Math.min(this.height / 4, 64));
 
@@ -331,7 +331,7 @@ public class BcdConfigScreen extends Screen {
         addScroll(Button.builder(Component.literal("宏与录制…"), b -> {
             this.minecraft.setScreen(new BcdMacroScreen(this));
         }).bounds(cx - 155, tg + 248, 150, 20).build());
-        // UI 主题分享码：复制当前配色/透明度，或从剪贴板导入他人主题。
+        // 主题分享码：复制当前配色/透明度，或从剪贴板导入
         // 调色环占右列 224~286，这一行必须排在它下面，否则按钮会盖住环的下半圈
         addScroll(Button.builder(Component.translatable("screen.bcd.theme_code"), b -> {
             BcdCopy.copy(BcdThemeShare.encode(), false);
@@ -342,6 +342,10 @@ public class BcdConfigScreen extends Screen {
             b.setMessage(Component.translatable(ok
                     ? "screen.bcd.theme_imported" : "screen.bcd.theme_import_fail"));
         }).bounds(cx + 5, tg + 296, 150, 20).build());
+        // 主题选择：打开独立页面，内置预设 + 主题包一起列
+        addScroll(Button.builder(Component.translatable("screen.bcd.theme_picker"), b ->
+                        this.minecraft.setScreen(new BcdThemeScreen(this)))
+                .bounds(cx - 155, tg + 272, 150, 20).build());
         // 筛选器实体高亮：只在聊天框输入含 type= 的选择器时生效，纯本机渲染
         addToggle("screen.bcd.entity_highlight", BcdConfig.ENTITY_HIGHLIGHT, cx - 155, tg + 320);
         // 字体选择：在所有已加载字体间循环；装了 Modern UI 时由它接管，只剩默认项
@@ -358,7 +362,7 @@ public class BcdConfigScreen extends Screen {
         }).bounds(cx + 5, tg + 344, 150, 20).build());
 
         // ── 拓展包（v7.0 被动注册机制）──
-        // 遍历 BcdApi 注册表动态生成入口；主分支不 import 任何拓展包类。
+        // 遍历 BcdApi 注册表动态生成入口，主分支不 import 拓展包类
         // title() 与 openSettings() 都单独 try-catch：某个拓展包崩了只影响它自己的按钮
         header("screen.bcd.section_addons", cx - 155, tg + 368);
         int ay = tg + 384;
@@ -448,7 +452,7 @@ public class BcdConfigScreen extends Screen {
         BcdConfig.CHAT_TRANSLATE_MODE.set((m + 1) % BcdChatTranslate.MODE_COUNT);
     }
 
-    // 在所有已加载字体间循环：默认 → 资源包提供的平滑字体 → uniform → 默认。
+    // 在已加载字体间循环：默认 → 资源包平滑字体 → uniform → 默认
     // 切换后立即清字体缓存，下一帧就用新字体渲染
     private void cycleFont() {
         java.util.List<String> all = BcdFont.listFonts();
@@ -592,16 +596,7 @@ public class BcdConfigScreen extends Screen {
     @Override
     public void renderBackground(GuiGraphics g) {
         super.renderBackground(g);
-        int alpha = BcdConfig.CONFIG_BG_ALPHA.get();
-        // 自定义背景图：与浮动框共用 background.png，读不到就退回纯色底
-        if (BcdConfig.CONFIG_BG_IMAGE.get()) {
-            var tex = BcdBackground.forceTexture();
-            if (tex != null) {
-                g.blit(tex, 0, 0, 0f, 0f, this.width, this.height, this.width, this.height);
-            }
-        }
-        // 深色遮罩隔离聊天记录/世界画面，透明度由玩家自定
-        g.fill(0, 0, this.width, this.height, (alpha & 0xFF) << 24 | 0x101014);
+        BcdThemeStore.paintScreenBackground(g, this.width, this.height);
     }
 
     @Override

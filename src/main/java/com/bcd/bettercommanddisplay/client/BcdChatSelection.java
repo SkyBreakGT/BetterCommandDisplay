@@ -148,7 +148,7 @@ public final class BcdChatSelection {
         return w[0];
     }
 
-    // 原版 trimmedMessages 的索引 0 是屏幕最下面一行（最新），索引越大越靠上；
+    // 原版 trimmedMessages 的索引 0 是屏幕最下面一行（最新），索引越大越靠上
     // 同一条消息内部也是"最低索引 = 最后一行"。因此正确的阅读顺序是索引从大到小，
     // 之前按小到大拼接，复制出来就是整段倒着的
     public static String selectedText(ChatComponent chat) {

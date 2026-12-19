@@ -11,14 +11,14 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.function.Function;
 
-// 统一字体入口：根据配置返回指定字体，失败时回退到原版默认字体。
+// 统一字体入口：根据配置返回指定字体，失败时回退到原版默认字体
 // 为什么单独抽一层：全模组有 19 个文件、上百处直接取 mc.font，
-// 抽成 BcdFont.get() 后，改字体只需改配置，不必逐文件替换。
-// 字体实例按配置字符串缓存，配置热重载时 invalidate() 清缓存。
+// 抽成 BcdFont.get() 后，改字体只需改配置，不必逐文件替换
+// 字体实例按配置字符串缓存，配置热重载时 invalidate() 清缓存
 //
 // Minecraft 1.20.1 的 FontManager 字段是 private，且没有公开的 getFont(ResourceLocation) 方法，
 // 所以取自定义字体需要反射：拿到 fontManager → 找一个 ResourceLocation→FontSet 的方法 →
-// 用该 FontSet 构造一个新的 Font（其查找函数固定返回这个 FontSet，让 drawString 用它画所有字符）。
+// 用该 FontSet 构造一个新的 Font（其查找函数固定返回这个 FontSet，让 drawString 用它画所有字符）
 public final class BcdFont {
     private BcdFont() {
     }
@@ -118,7 +118,7 @@ public final class BcdFont {
         Field fm = Minecraft.class.getDeclaredField("fontManager");
         fm.setAccessible(true);
         fontManagerField = fm;
-        // FontManager 里有两个 (ResourceLocation)→FontSet 方法：一个找不到时回退默认字体，一个直接返回 null。
+        // FontManager 里有两个 (ResourceLocation)→FontSet 方法：一个找不到时回退默认字体，一个直接返回 null
         // 用「不存在的字体 ID」探测，选返回 null 的那个，这样字体真缺失时能被发现并告警，
         // 而不是悄悄拿默认字体冒充
         ResourceLocation probe = new ResourceLocation("bettercommanddisplay", "__missing_font_probe__");
@@ -154,7 +154,7 @@ public final class BcdFont {
         cachedFont = null;
     }
 
-    // 列出当前已加载的全部字体 ID（含资源包提供的平滑字体），供设置界面循环切换。
+    // 列出当前已加载的全部字体 ID（含资源包提供的平滑字体），供设置界面循环切换
     // 过滤掉只会显示方块的纯 ASCII 字体 minecraft:alt
     public static java.util.List<String> listFonts() {
         Minecraft mc = Minecraft.getInstance();

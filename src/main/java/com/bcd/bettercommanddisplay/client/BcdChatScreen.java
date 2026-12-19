@@ -30,7 +30,7 @@ public class BcdChatScreen extends ChatScreen {
         return parent;
     }
 
-    // 返回聊天时用：setScreen 会重新 init 聊天屏，直接复用旧实例会把用户输入重置成构造参数。
+    // 返回聊天时用：setScreen 会重新 init 聊天屏，直接复用旧实例会把用户输入重置成构造参数
     // 这里读取旧输入框内容，新建一个保留输入与返回来源的聊天屏；非聊天屏原样返回
     public static Screen restore(Screen screen) {
         if (!(screen instanceof ChatScreen chat)) {

@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 // 系统消息 / 指令树双入口监听，加上发送管线的最后一道闸门
 @Mixin(ClientPacketListener.class)
 public abstract class ClientPacketListenerMixin {
-    // 每个连接一个实例；改写后重入发送时要跳过过滤，否则会无限套娃。
+    // 每个连接一个实例；改写后重入发送时要跳过过滤，否则会无限套娃
     // 用实例字段而不是静态字段：Mixin 不合并静态初始化块，静态 ThreadLocal 会是 null
     @Unique
     private boolean bcd$filtering;

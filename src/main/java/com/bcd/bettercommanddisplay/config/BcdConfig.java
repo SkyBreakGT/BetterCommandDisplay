@@ -64,6 +64,8 @@ public final class BcdConfig {
     // 配置界面背景
     public static final ForgeConfigSpec.IntValue CONFIG_BG_ALPHA;
     public static final ForgeConfigSpec.BooleanValue CONFIG_BG_IMAGE;
+    public static final ForgeConfigSpec.ConfigValue<String> CONFIG_BG_COLOR;
+    public static final ForgeConfigSpec.ConfigValue<String> CONFIG_BG_COLOR2;
     // 主题色（图形取色器写入）
     public static final ForgeConfigSpec.ConfigValue<String> THEME_COLOR;
     // 词库风格选择：每项 "mod_id=风格标签"，同名模组有多个风格词库时决定加载哪一个
@@ -74,7 +76,8 @@ public final class BcdConfig {
     public static final ForgeConfigSpec.ConfigValue<java.util.List<? extends String>> COMMAND_OVERRIDE;
     // 词库更新清单 URL：配置后可在词库加载页一键检查并下载新版词库；留空则不提供更新功能
     public static final ForgeConfigSpec.ConfigValue<String> LEXICON_UPDATE_URL;
-    // 字体选择：default=原版默认字体；uniform=原版 Unicode 统一字体（中文更平滑）；
+    public static final ForgeConfigSpec.ConfigValue<String> UPLOAD_API_KEY;
+    // 字体选择：default=原版默认字体；uniform=原版 Unicode 统一字体（中文更平滑）
     // 也可填自定义资源地址，如 "minecraft:alt" 或资源包提供的 "somenamespace:myfont"
     public static final ForgeConfigSpec.ConfigValue<String> FONT_LOCATION;
     // 渲染管线替换类模组兼容开关：检测到 Sodium/Rubidium/VulkanMod 时自动退回保守渲染
@@ -154,6 +157,8 @@ public final class BcdConfig {
         PLATFORM_MODE = b.comment("平台模式：0=自动识别 1=强制 PC（键鼠） 2=强制安卓（触摸；右键改为长按，配置项改为按钮操作）").defineInRange("platformMode", 0, 0, 2);
         CONFIG_BG_ALPHA = b.comment("配置界面背景不透明度（0~255，0 为全透明）").defineInRange("configBgAlpha", 220, 0, 255);
         CONFIG_BG_IMAGE = b.comment("配置界面使用自定义背景图：取 config/bettercommanddisplay/background.png（与浮动框共用）").define("configBgImage", false);
+        CONFIG_BG_COLOR = b.comment("界面背景底色（十六进制 RRGGBB），主题会选择它；同时作为浮动框背景底色").define("configBgColor", "101014");
+        CONFIG_BG_COLOR2 = b.comment("界面背景底部渐变色（十六进制 RRGGBB）；留空或与底色相同则为纯色").define("configBgColor2", "");
         THEME_COLOR = b.comment("主题色（十六进制 RRGGBB），可用设置界面的调色环图形化选取").define("themeColor", "60E060");
         LEXICON_STYLE = b.comment("词库风格选择：每项 \"mod_id=风格标签\"。同一模组/原版存在多个风格词库时，只加载匹配风格的那一份")
                 .defineListAllowEmpty(java.util.List.of("lexiconStyle"), () -> java.util.List.of(),
@@ -164,11 +169,13 @@ public final class BcdConfig {
         COMMAND_OVERRIDE = b.comment("单指令跨词库映射：每项 \"指令=mod_id\"，让这条指令改用另一个词库里的释义（指令写完整路径，如 /tp）")
                 .defineListAllowEmpty(java.util.List.of("commandOverride"), () -> java.util.List.of(),
                         o -> o instanceof String);
-        LEXICON_UPDATE_URL = b.comment("词库更新清单 URL：填一个返回 JSON 清单的地址后，词库加载页会出现「检查更新」按钮，"
-                + "点击才联网下载新版词库；留空则不显示该按钮。"
-                + "清单格式：{\"lexicons\":[{\"modId\":\"minecraft\",\"version\":\"1.20.1-3\","
+        LEXICON_UPDATE_URL = b.comment("词库更新清单 URL：默认指向社区词库站，玩家点「检查更新」才联网；留空则隐藏该按钮。"
+                + "接口契约见 docs/词库站API对接.md。"
+                + "清单格式：{\"lexicons\":[{\"modId\":\"minecraft\",\"style\":\"\",\"version\":\"1.20.1-3\","
                 + "\"url\":\"https://.../minecraft.json\",\"sha256\":\"可选\",\"description\":\"可选\"}]}")
-                .define("lexiconUpdateUrl", "");
+                .define("lexiconUpdateUrl", "https://bcdmc.cn/api/lexicon/manifest");
+        UPLOAD_API_KEY = b.comment("词库站 API Key：在站点个人中心生成后填入，词库编辑器的「投稿」按钮用它上传；留空则不可投稿")
+                .define("uploadApiKey", "");
         FONT_LOCATION = b.comment("字体选择：default=原版默认；也可填任意已加载的字体资源地址 namespace:path"
                 + "（由字体资源包提供，例如「平滑字体」包里的 smoothfont:font）。"
                 + "设置界面里的字体按钮会在所有已加载字体间循环切换。"

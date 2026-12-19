@@ -30,7 +30,7 @@ public class BcdLexiconEditorScreen extends Screen {
     private final List<String> mods = new ArrayList<>();
     private EditBox[] boxes = new EditBox[0];
     private final List<LexiconEntry> bound = new ArrayList<>();
-    private Button fileBtn, exportBtn, saveBtn, closeBtn;
+    private Button fileBtn, exportBtn, uploadBtn, saveBtn, closeBtn;
     private boolean dragging = false;
     private int dragOffX, dragOffY;
     private int scroll = 0;
@@ -75,12 +75,15 @@ public class BcdLexiconEditorScreen extends Screen {
 
         exportBtn = Button.builder(Component.translatable("screen.bcd.editor.export"), b -> doExport())
                 .bounds(px + 7 + bw, py + 17, bw, 16).build();
-        saveBtn = Button.builder(Component.translatable("screen.bcd.editor.save"), b -> save())
+        uploadBtn = Button.builder(Component.translatable("screen.bcd.editor.upload"), b -> doUpload())
                 .bounds(px + 11 + bw * 2, py + 17, bw, 16).build();
+        saveBtn = Button.builder(Component.translatable("screen.bcd.editor.save"), b -> save())
+                .bounds(px + 15 + bw * 3, py + 17, bw, 16).build();
         closeBtn = Button.builder(Component.literal("X"), b -> onClose())
                 .bounds(px + panelW - 16, py + 1, 14, 13).build();
         addRenderableWidget(fileBtn);
         addRenderableWidget(exportBtn);
+        addRenderableWidget(uploadBtn);
         addRenderableWidget(saveBtn);
         addRenderableWidget(closeBtn);
 
@@ -185,7 +188,7 @@ public class BcdLexiconEditorScreen extends Screen {
             return;
         }
         // 只允许写回词库目录内的文件：mod_id 来自词库文件头，不能被当成路径片段
-        Path src = LexiconManager.sourceFileOf(selected);
+        Path src = LexiconManager.sourceFileOf(selected, f.style());
         if (src == null) {
             BetterCommandDisplay.LOGGER.warn("[BCD] 词库 {} 标识非法，已拒绝写回", selected);
             toast(Component.translatable("screen.bcd.editor.no_zip"));
@@ -214,6 +217,17 @@ public class BcdLexiconEditorScreen extends Screen {
         LexiconManager.reload();
         toast(Component.translatable("screen.bcd.editor.saved"));
         rebind();
+    }
+
+    private void doUpload() {
+        if (selected == null) {
+            return;
+        }
+        uploadBtn.setMessage(Component.translatable("screen.bcd.editor.uploading"));
+        BcdLexiconUploader.uploadAsync(selected, r -> {
+            uploadBtn.setMessage(Component.translatable("screen.bcd.editor.upload"));
+            toast(Component.literal(r.message()));
+        });
     }
 
     private void doExport() {
@@ -294,7 +308,7 @@ public class BcdLexiconEditorScreen extends Screen {
 
     // 顶部三按钮等分宽度（左右各 3px、按钮间 4px）
     private int topButtonW() {
-        return (panelW - 14) / 3;
+        return (panelW - 18) / 4;
     }
 
     private void relayout() {
@@ -303,7 +317,9 @@ public class BcdLexiconEditorScreen extends Screen {
         fileBtn.setWidth(bw);
         exportBtn.setPosition(px + 7 + bw, py + 17);
         exportBtn.setWidth(bw);
-        saveBtn.setPosition(px + 11 + bw * 2, py + 17);
+        uploadBtn.setPosition(px + 11 + bw * 2, py + 17);
+        uploadBtn.setWidth(bw);
+        saveBtn.setPosition(px + 15 + bw * 3, py + 17);
         saveBtn.setWidth(bw);
         closeBtn.setPosition(px + panelW - 16, py + 1);
         listX = px + 3;

@@ -65,7 +65,7 @@ public class BcdHudOverlay {
         }
 
         EditBox box = ((ChatScreenAccessor) chat).bcd$input();
-        // 每帧校正输入框位置：其它聊天模组或界面重建会把它放回屏底，init 里改一次会被覆盖。
+        // 每帧校正输入框位置：其它聊天模组或界面重建会把它放回屏底，init 里改一次会被覆盖
         // 只处理贴着原版位置的情况，已被别的模组移上去的不动；开关关掉时放回 height-12
         int vanillaY = screenHeight - 12;
         int liftedY = vanillaY - INPUT_LIFT;
@@ -120,7 +120,7 @@ public class BcdHudOverlay {
     }
 
     // 单行实时翻译条："/tp @s 100" → "传送到 @s 100"。匹配按空格从整句往短找，
-    // 命中最长的词库完整路径后，剩余词作为参数原文原样显示。
+    // 命中最长的词库完整路径后，剩余词作为参数原文原样显示
     // 位置优先画输入框正下方（输入框已被上移）；下方放不下时回落上方并避让原版建议/报错条
     // 解析结果做缓存：切词、词库长路径匹配、参数反查都是纯 CPU，输入与词库版本没变就复用
     private static String barModelKey = null;
@@ -203,7 +203,7 @@ public class BcdHudOverlay {
         int bgTop = Math.max(0, top - 2);
         int bgBottom = Math.min(screenHeight - 2, top + 12);
         g.fill(2, bgTop, barRight, bgBottom, barBgColor());
-        // 文字起点与输入框内文字对齐（原版 EditBox 内边距为 4）；
+        // 文字起点与输入框内文字对齐（原版 EditBox 内边距为 4）
         // 竖向连接线贴在这条起点上占 2px，文字整体右移 3px，不压线也不贴脸
         int anchorX = box.getX() + 4;
         int x = anchorX + 3;
@@ -239,7 +239,7 @@ public class BcdHudOverlay {
             drawClipped(g, font, barKeyText, x, top + 2, keyW, 0x8FA79A);
             x += keyW + gap;
         }
-        // 长释义按可用宽度截断：不裁会压住右侧「复制」并画出屏幕。
+        // 长释义按可用宽度截断：不裁会压住右侧「复制」并画出屏幕
         // 逐段绘制：主题色段（模板里的中文）取释义色，其余段（原文词、NBT）保留各自颜色
         int right = copyX - 4;
         int px = x;
@@ -258,8 +258,8 @@ public class BcdHudOverlay {
     }
 
     // 翻译条位置的纯底色：输入框被上移后，原版底栏下沿正好落在「输入框 y + 10」
-    // （ChatScreenMixin 的抬升算法：上沿 y-2、下沿 y+10），从这里铺到屏幕底边既不重叠也不留缝；
-    // 输入框还停在原版位置时算出的区域是空的，什么也不画。
+    // （ChatScreenMixin 的抬升算法：上沿 y-2、下沿 y+10），从这里铺到屏幕底边既不重叠也不留缝
+    // 输入框还停在原版位置时算出的区域是空的，什么也不画
     // 只在开启「输入框上移」时铺：关掉时输入栏是原版贴屏底的布局，不该被本模组额外改色
     private static void drawBarBackdrop(GuiGraphics g, EditBox box, int screenWidth, int screenHeight) {
         if (!BcdConfig.INPUT_LIFT.get()) {
@@ -365,7 +365,7 @@ public class BcdHudOverlay {
                 params.add(List.of(new BcdBarText.Seg(token, 0xA0A0A0)));
             }
         }
-        // 语义模板：/tp A B → "传送 A 到 B"。命中模板时把参数分段按占位符顺序拼进模板；
+        // 语义模板：/tp A B → "传送 A 到 B"。命中模板时把参数分段按占位符顺序拼进模板
         // 未命中模板（或参数个数对不上）则走"释义 + 参数原文"
         List<BcdBarText.Seg> segs = BcdSemantic.render(barEntry.key(), params);
         if (segs != null) {
@@ -463,7 +463,7 @@ public class BcdHudOverlay {
         return idCn(t);
     }
 
-    // 参数 token → 彩色分段：内容词译成中文、后面跟的 NBT 拆成「显示:{名称「…」}」这类可读片段。
+    // 参数 token → 彩色分段：内容词译成中文、后面跟的 NBT 拆成「显示:{名称「…」}」这类可读片段
     // 返回 null 表示这个 token 没有任何可译内容（纯数字、坐标等），调用方按原文灰显示
     private static List<BcdBarText.Seg> contentSegs(String token) {
         if (token.isEmpty()) {
@@ -556,7 +556,7 @@ public class BcdHudOverlay {
     }
 
 
-    // 翻译条纵向位置：输入框下方放得下就画正下方（上方全留给原版建议与报错条）；
+    // 翻译条纵向位置：输入框下方放得下就画正下方（上方全留给原版建议与报错条）
     // 放不下才回落上方并避让建议列表/实时报错条
     private static int barTop(EditBox box, int screenHeight) {
         int inputY = box.getY();

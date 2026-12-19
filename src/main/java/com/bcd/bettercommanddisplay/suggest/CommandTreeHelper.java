@@ -138,12 +138,12 @@ public final class CommandTreeHelper {
         return out;
     }
 
-    // 当前输入位置的参数类型（如物品 / 方块 / ID）：用于判断这一格是否该走 ID 分段补全。
-    // 下探逻辑与 nextCandidates 一致：参数值 token 无法精确匹配时走第一个参数节点。
+    // 当前输入位置的参数类型（如物品 / 方块 / ID）：用于判断这一格是否该走 ID 分段补全
+    // 下探逻辑与 nextCandidates 一致：参数值 token 无法精确匹配时走第一个参数节点
     // 注意：遍历完已完成 token 后，当前正在输入的参数是 node 的下一级参数节点，
     // 必须取 node 的第一个 ArgumentCommandNode 子节点的类型，而不是 node 本身的类型——
     // 否则 /give @s d 会返回"实体选择器"（刚填完的 @s）而非"物品"（正在输入的 d），
-    // 导致第二参数及以后的 ID 补全全部失效。
+    // 导致第二参数及以后的 ID 补全全部失效
     public static String currentArgumentType(String input) {
         if (!available() || !input.startsWith("/")) {
             return "";
@@ -178,8 +178,8 @@ public final class CommandTreeHelper {
             }
             node = next;
         }
-        // 当前正在输入的参数是 node 的下一级：取第一个参数子节点的类型。
-        // 若 node 只有字面量子节点（如 /effect g），说明还在选子指令，返回空不走 ID 补全。
+        // 当前正在输入的参数是 node 的下一级：取第一个参数子节点的类型
+        // 若 node 只有字面量子节点（如 /effect g），说明还在选子指令，返回空不走 ID 补全
         if (node != null) {
             for (CommandNode<SharedSuggestionProvider> c : node.getChildren()) {
                 if (c instanceof ArgumentCommandNode) {

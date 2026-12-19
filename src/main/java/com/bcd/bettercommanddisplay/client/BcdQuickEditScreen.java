@@ -56,7 +56,7 @@ public class BcdQuickEditScreen extends Screen {
             closeWith(Component.translatable("screen.bcd.export_fail"));
             return;
         }
-        Path src = LexiconManager.sourceFileOf(f.modId());
+        Path src = LexiconManager.sourceFileOf(f.modId(), f.style());
         if (src == null) {
             BetterCommandDisplay.LOGGER.warn("[BCD] 词库 {} 标识非法，已拒绝写回", f.modId());
             closeWith(Component.translatable("screen.bcd.editor.no_zip"));

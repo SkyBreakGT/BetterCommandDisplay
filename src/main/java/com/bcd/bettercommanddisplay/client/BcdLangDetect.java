@@ -1,7 +1,7 @@
 package com.bcd.bettercommanddisplay.client;
 
-// 轻量语言检测：按字符区段统计占比，够用于「聊天翻译」判断源语言，不引入任何外部依赖。
-// 返回 ISO 639-1 两位码；认不出时返回 "other"（此时不翻译，避免把未知语言送进模型）。
+// 轻量语言检测：按字符区段统计占比，够用于「聊天翻译」判断源语言，不引入任何外部依赖
+// 返回 ISO 639-1 两位码；认不出时返回 "other"（此时不翻译，避免把未知语言送进模型）
 public final class BcdLangDetect {
     private BcdLangDetect() {
     }

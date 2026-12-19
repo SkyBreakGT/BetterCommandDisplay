@@ -109,7 +109,7 @@ public final class LexiconManager {
         return CANDIDATES;
     }
 
-    // 单指令跨词库映射：把某个指令的释义换成另一个词库里的对应条目。
+    // 单指令跨词库映射：把某个指令的释义换成另一个词库里的对应条目
     // 只在内存快照里替换，不改动磁盘文件，改配置后重载即可还原
     private static void applyOverrides(List<LexiconEntry> all,
                                        Map<String, LexiconLoader.LexiconFile> files) {
@@ -187,14 +187,21 @@ public final class LexiconManager {
         return LEXICON_DIR;
     }
 
-    // 词库源文件路径：mod_id 只能落在词库目录内部，越界（"../x" 之类）返回 null。
+    // 词库源文件路径：mod_id 只能落在词库目录内部，越界（"../x" 之类）返回 null
     // 写回/导出都要经过这里，防止恶意词库包借 mod_id 覆盖目录外的任意文件
     public static Path sourceFileOf(String modId) {
+        return sourceFileOf(modId, "");
+    }
+
+    // 带风格的词库文件名：modId@style.json。safeId 不会产出 @，因此与单风格文件不会重名
+    public static Path sourceFileOf(String modId, String style) {
         String safe = LexiconLoader.safeId(modId, "");
         if (safe.isEmpty()) {
             return null;
         }
-        Path p = LEXICON_DIR.resolve(safe + ".json").normalize();
+        String st = LexiconLoader.safeId(style, "");
+        String name = st.isEmpty() ? safe + ".json" : safe + "@" + st + ".json";
+        Path p = LEXICON_DIR.resolve(name).normalize();
         Path parent = p.getParent();
         return parent != null && parent.equals(LEXICON_DIR.normalize()) ? p : null;
     }
@@ -324,7 +331,7 @@ public final class LexiconManager {
     public record ImportResult(Path target, int files, int entries, boolean replaced) {
     }
 
-    // 拖拽导入词库：先完整解析校验，确认含有效条目后才落盘，避免把坏文件塞进词库目录；
+    // 拖拽导入词库：先完整解析校验，确认含有效条目后才落盘，避免把坏文件塞进词库目录
     // 同名文件直接覆盖（拖进来的通常是更新版），.txt 统一存成 .json（词库目录只认 json/zip）
     public static synchronized ImportResult importFile(Path src) throws IOException {
         if (src == null || !Files.isRegularFile(src)) {
@@ -384,8 +391,8 @@ public final class LexiconManager {
         return new ImportResult(target, files, entries, replaced);
     }
 
-    // 异步导入：解析（CPU）+ 复制（IO）+ 重载都放到后台线程池，渲染线程立即返回。
-    // callback 在导入完成后于调用方指定的线程（默认 IO 线程）执行；null 表示不需要回调。
+    // 异步导入：解析（CPU）+ 复制（IO）+ 重载都放到后台线程池，渲染线程立即返回
+    // callback 在导入完成后于调用方指定的线程（默认 IO 线程）执行；null 表示不需要回调
     public static void importFileAsync(Path src,
                                        java.util.function.Consumer<ImportResult> onSuccess,
                                        java.util.function.Consumer<Throwable> onError) {
@@ -505,8 +512,8 @@ public final class LexiconManager {
     // 后台预加载与用户手动重载可能并发，统一加锁串行执行
     public static synchronized void reload() {
         long startMs = System.currentTimeMillis();
-        // 内存红线：堆内存极度紧张时，跳过本次非必要的词库加载，避免 OOM 把游戏带崩。
-        // 已加载的快照保持不变，玩家只是看不到新导入的词库，不会崩溃。
+        // 内存红线：堆内存极度紧张时，跳过本次非必要的词库加载，避免 OOM 把游戏带崩
+        // 已加载的快照保持不变，玩家只是看不到新导入的词库，不会崩溃
         if (com.bcd.bettercommanddisplay.client.BcdMemoryGuard.isLow() && !SNAPSHOT.value.isEmpty()) {
             BetterCommandDisplay.LOGGER.warn("[BCD] 内存紧张，跳过词库重载（保留已有 {} 条）",
                     SNAPSHOT.value.size());
@@ -668,7 +675,7 @@ public final class LexiconManager {
         RELOAD_LISTENERS.add(listener);
     }
 
-    // 首次运行：把 jar 内置的原版指令词库提取到词库目录，玩家进世界前就能看到原版指令释义；
+    // 首次运行：把 jar 内置的原版指令词库提取到词库目录，玩家进世界前就能看到原版指令释义
     // 同时写入版本标记，避免进世界后因版本不一致又重建一次覆盖玩家已有释义
     private static void ensureDefaults() throws IOException {
         Files.createDirectories(DIR);
@@ -686,7 +693,7 @@ public final class LexiconManager {
                 BetterCommandDisplay.LOGGER.warn("[BCD] 内置原版词库提取失败：{}", e.toString());
             }
         }
-        // 扩展指令词库：# / // 前缀的未注册指令（Baritone、WorldEdit 等）。
+        // 扩展指令词库：# / // 前缀的未注册指令（Baritone、WorldEdit 等）
         // 独立文件，玩家可单独编辑或删除；删除后不会重新覆盖玩家已有的修改
         Path extras = LEXICON_DIR.resolve("extras.json");
         if (!Files.exists(extras)) {

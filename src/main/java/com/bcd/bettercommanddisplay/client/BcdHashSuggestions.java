@@ -13,9 +13,9 @@ import net.minecraft.network.chat.Component;
 
 import java.util.List;
 
-// # 前缀（Baritone 等未注册指令）的自定义建议列表。
-// 原版 CommandSuggestions 只对 / 生效，# 指令需要自己渲染。
-// 设计目标：视觉上紧贴输入框，与原版建议列表风格一致，支持点击/TAB/方向键/滚轮。
+// # 前缀（Baritone 等未注册指令）的自定义建议列表
+// 原版 CommandSuggestions 只对 / 生效，# 指令需要自己渲染
+// 设计目标：视觉上紧贴输入框，与原版建议列表风格一致，支持点击/TAB/方向键/滚轮
 public final class BcdHashSuggestions {
     private BcdHashSuggestions() {
     }
@@ -91,8 +91,8 @@ public final class BcdHashSuggestions {
         return accept(selected);
     }
 
-    // 从 ChatScreen 的真实输入框取坐标，不再硬编码 screen.height-32。
-    // 输入框可能被其他模组/缩放改变位置，必须信 EditBox 本身。
+    // 从 ChatScreen 的真实输入框取坐标，不再硬编码 screen.height-32
+    // 输入框可能被其他模组/缩放改变位置，必须信 EditBox 本身
     // 返回 [listX, listY, listW, listH]；拿不到输入框时退回屏幕底部居中
     private static int[] listBounds(ChatScreen screen) {
         EditBox input = null;

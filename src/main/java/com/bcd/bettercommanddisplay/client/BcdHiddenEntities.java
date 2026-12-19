@@ -15,7 +15,7 @@ import java.util.Locale;
 import java.util.Set;
 
 // 强制显示隐藏实体：服务端指令树的实体参数只提示"可生成"实体，player / marker /
-// 钓鱼竿浮标这类永远不出现。这里从客户端注册表补一份，和原版候选合并。
+// 钓鱼竿浮标这类永远不出现。这里从客户端注册表补一份，和原版候选合并
 // 只是本地补全，不代表服务端真的允许生成；默认关，由 showHiddenEntities 开启
 public final class BcdHiddenEntities {
     // 单次最多补多少条：实体注册表一般只有几百条，这个上限只为防个别整合包注册表爆炸
@@ -98,7 +98,7 @@ public final class BcdHiddenEntities {
         return out;
     }
 
-    // 候选文本：与原版一致，原版命名空间只给 path，其它模组给完整 ID；
+    // 候选文本：与原版一致，原版命名空间只给 path，其它模组给完整 ID
     // 已输入 namespace: 时一律给完整 ID。不匹配当前已输入片段返回 null
     private static String suggestionText(ResourceLocation id, String partial) {
         String path = id.getPath().toLowerCase(Locale.ROOT);

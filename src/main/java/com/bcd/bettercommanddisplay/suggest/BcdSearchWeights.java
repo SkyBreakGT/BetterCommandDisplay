@@ -18,7 +18,7 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 
-// 搜索点击权重：记录每个词条在搜索栏里被点选的次数，用于排序加成。
+// 搜索点击权重：记录每个词条在搜索栏里被点选的次数，用于排序加成
 // 存成 config/bettercommanddisplay/search_weights.json，纯本地统计，可随时删除重建
 public final class BcdSearchWeights {
     // 搜索列表在渲染线程读取，写盘放到后台线程，避免点击一次就同步写一次磁盘
@@ -60,7 +60,7 @@ public final class BcdSearchWeights {
         scheduleSave();
     }
 
-    // 使用频率来源之一：玩家实际发送的指令。
+    // 使用频率来源之一：玩家实际发送的指令
     // 只统计能对上词库的第一段，避免把聊天内容与参数也灌进权重表
     public static void recordInput(String text) {
         if (!enabled() || text == null || text.isBlank()) {
@@ -116,7 +116,7 @@ public final class BcdSearchWeights {
         if (loaded) {
             return;
         }
-        // 首次访问时若后台还没读完，直接当空权重处理，不阻塞渲染线程；
+        // 首次访问时若后台还没读完，直接当空权重处理，不阻塞渲染线程
         // 下次写入前会再读一次（record 里调用 ensureLoaded，那时通常已加载完）
         if (loadStarted) {
             return;

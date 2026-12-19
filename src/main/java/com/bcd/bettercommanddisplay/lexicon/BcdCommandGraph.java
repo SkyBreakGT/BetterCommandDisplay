@@ -18,9 +18,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-// 指令依赖知识图谱（v7.0 §2.2.3）。
-// 用一份轻量 JSON 描述「写了 A 之后通常还需要 B」的关系，例如 /give 之前先 /gamemode。
-// 搜索命中不足时用图谱补全，避免玩家搜到一条指令却不知道前置条件。
+// 指令依赖知识图谱（v7.0 §2.2.3）
+// 用一份轻量 JSON 描述「写了 A 之后通常还需要 B」的关系，例如 /give 之前先 /gamemode
+// 搜索命中不足时用图谱补全，避免玩家搜到一条指令却不知道前置条件
 //
 // 配置文件：config/bettercommanddisplay/graph.json
 // {
@@ -94,7 +94,7 @@ public final class BcdCommandGraph {
         }
     }
 
-    // 搜索结果不足 limit 时，用图谱给第一条结果补上关联指令。
+    // 搜索结果不足 limit 时，用图谱给第一条结果补上关联指令
     // 只在「结果偏少」时介入，不打乱已有的高置信匹配顺序
     public static List<LexiconEntry> expand(List<LexiconEntry> current, List<LexiconEntry> pool, int limit) {
         if (current == null || current.isEmpty() || pool == null || limit <= 0) {

@@ -15,11 +15,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-// 宏管理界面：指令宏与按钮宏共用一套编辑器。
-// 列表页：新建指令宏 / 新建按钮宏 / 录制宏；选中后可执行、编辑、删除、重命名（F2）。
-// 编辑页：单条 / 复合模式，复合模式才有 "+" 添加指令；每条指令可单独设置执行前的延时间隔；
-// 指令框下方实时显示词库释义（翻译显示框）；底部保存。
-// 录制页：只负责开始/停止录制并落盘，与旧版的 BcdMacroRecorder 完全兼容。
+// 宏管理界面：指令宏与按钮宏共用一套编辑器
+// 列表页：新建指令宏 / 新建按钮宏 / 录制宏；选中后可执行、编辑、删除、重命名（F2）
+// 编辑页：单条 / 复合模式，复合模式才有 "+" 添加指令；每条指令可单独设置执行前的延时间隔
+// 指令框下方实时显示词库释义（翻译显示框）；底部保存
+// 录制页：只负责开始/停止录制并落盘，与旧版的 BcdMacroRecorder 完全兼容
 public final class BcdMacroScreen extends Screen {
 
     private enum View {LIST, EDIT, RECORD}

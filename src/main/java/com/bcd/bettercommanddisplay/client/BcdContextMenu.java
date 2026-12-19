@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component;
 import java.util.ArrayList;
 import java.util.List;
 
-// 聊天内右键菜单：Windows 风格的一级分组 + 侧面弹出二级列表。
+// 聊天内右键菜单：Windows 风格的一级分组 + 侧面弹出二级列表
 // 不再画模糊背景，只画半透明底色，右键位置的内容决定可用分组
 public class BcdContextMenu extends Screen {
     private record Entry(String label, Runnable action) {

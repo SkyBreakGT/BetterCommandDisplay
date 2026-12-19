@@ -140,7 +140,7 @@ public final class BcdErrorPanel {
             return;
         }
         long now = System.currentTimeMillis();
-        // ChatListener 与网络入口两个注入点会先后收到同一条消息：2 秒内相同原文只处理一次。
+        // ChatListener 与网络入口两个注入点会先后收到同一条消息：2 秒内相同原文只处理一次
         // 之前只有命中规则才记去重，没命中的普通聊天要在两个注入点各跑一遍全部正则
         if (raw.equals(lastChatRaw) && now - lastChatRawTime < 2000) {
             return;

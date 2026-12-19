@@ -11,7 +11,7 @@ import net.minecraftforge.fml.loading.FMLPaths;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-// 浮动框自定义背景图：读取 config/bettercommanddisplay/background.png（开关 backgroundImage）。
+// 浮动框自定义背景图：读取 config/bettercommanddisplay/background.png（开关 backgroundImage）
 // 惰性加载并缓存；invalidate() 丢弃缓存下次重新读盘
 public final class BcdBackground {
     private static final Path FILE = FMLPaths.CONFIGDIR.get()
@@ -45,7 +45,7 @@ public final class BcdBackground {
         }
         if (!attempted) {
             attempted = true;
-            // 图片解码（NativeImage.read）是 CPU 密集操作，放后台线程；
+            // 图片解码（NativeImage.read）是 CPU 密集操作，放后台线程
             // 解码完成后再切回主线程注册纹理，渲染线程期间拿到 null 即无背景
             loadAsync();
         }

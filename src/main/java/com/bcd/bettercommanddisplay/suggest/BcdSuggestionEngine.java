@@ -138,8 +138,8 @@ public final class BcdSuggestionEngine {
         }
         List<LexiconEntry> snap = LexiconManager.snapshot();
 
-        // ID 分段补全：物品/方块/ID 参数位，或已输入 namespace: 时，按命名空间与 path 段逐段匹配。
-        // 声明了 id_segments 的词条是明确的结构化 ID，同前缀下排序靠前。
+        // ID 分段补全：物品/方块/ID 参数位，或已输入 namespace: 时，按命名空间与 path 段逐段匹配
+        // 声明了 id_segments 的词条是明确的结构化 ID，同前缀下排序靠前
         // # 指令不走 ID 补全（Baritone 的参数不是原版 registry ID）
         if (commandRoot) {
             List<Match> selector = selectorCandidates(bare, max);
@@ -176,8 +176,8 @@ public final class BcdSuggestionEngine {
             }
         }
 
-        // 前缀匹配：# 指令保留 # 前缀，/ 指令已剥离 /。
-        // 收藏项置顶：先收集命中的收藏，再收集非收藏，保证常用指令排在最前。
+        // 前缀匹配：# 指令保留 # 前缀，/ 指令已剥离 /
+        // 收藏项置顶：先收集命中的收藏，再收集非收藏，保证常用指令排在最前
         // 收藏集合一次性取快照，避免逐词条加锁
         java.util.Set<String> favSet = com.bcd.bettercommanddisplay.client.BcdFavorites.snapshot();
         List<Match> favMatches = new ArrayList<>();
@@ -205,8 +205,8 @@ public final class BcdSuggestionEngine {
                 return out;
             }
         }
-        // 第三方模组参数提供者：仅在参数位（指令后有空格）调用，补充动态候选（如在线玩家）。
-        // commandPath 是去掉首 / 后、当前参数之前的部分，例如 /give @s dia → "give @s"。
+        // 第三方模组参数提供者：仅在参数位（指令后有空格）调用，补充动态候选（如在线玩家）
+        // commandPath 是去掉首 / 后、当前参数之前的部分，例如 /give @s dia → "give @s"
         // 注意必须用 stripLeading（保留尾空格），否则 /give @s <尾空格> 的 commandPath 会被错算成 "give"
         if (treePath && out.size() < max) {
             String raw = input.stripLeading();
@@ -222,7 +222,7 @@ public final class BcdSuggestionEngine {
                 }
             }
         }
-        // 词库未覆盖时回退服务器指令树（仅根指令位，参数位不回退避免误导）。
+        // 词库未覆盖时回退服务器指令树（仅根指令位，参数位不回退避免误导）
         // # 指令不回退指令树（Baritone 等未注册指令不在原版树里）
         if (commandRoot && !treePath && out.size() < max) {
             for (CommandTreeHelper.Cand c : CommandTreeHelper.nextCandidates("/" + token)) {

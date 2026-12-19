@@ -17,8 +17,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-// 搜索索引：Trie 前缀树 + 倒排索引 + 容量 50 的 LRU 结果缓存。
-// 词库重载后在后台线程重建，索引没就绪时 BcdSmartSearch 仍走原来的全表打分，玩家无感。
+// 搜索索引：Trie 前缀树 + 倒排索引 + 容量 50 的 LRU 结果缓存
+// 词库重载后在后台线程重建，索引没就绪时 BcdSmartSearch 仍走原来的全表打分，玩家无感
 // 这里只负责"缩候选"：先用 O(L) 查表拿到可能命中的那一小撮词条，再交给原打分函数排序
 final class BcdSearchIndex {
     // LRU 容量：够覆盖一次连续输入的退格重算，再多只是白占内存

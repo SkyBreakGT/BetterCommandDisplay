@@ -119,12 +119,12 @@ public final class BcdSmartSearch {
         if (limit <= 0) {
             return new ArrayList<>();
         }
-        // 索引就绪时走 Trie + 倒排索引取候选，只对这一小撮词条打分；
+        // 索引就绪时走 Trie + 倒排索引取候选，只对这一小撮词条打分
         // 首次搜索时索引还在后台构建，退回全表打分，玩家无感
         try {
             List<LexiconEntry> fast = BcdSearchIndex.rank(pool, q, limit);
             if (fast != null) {
-                // 本地完全没命中时，才询问可选的语义扩展包（没装扩展则原样返回）；
+                // 本地完全没命中时，才询问可选的语义扩展包（没装扩展则原样返回）
                 // 结果仍不足 limit 时再用指令图谱补关联项，帮助玩家找到前置指令
                 return BcdCommandGraph.expand(
                         BcdSemanticBridge.augment(pool, q, fast, limit), pool, limit);
@@ -168,8 +168,8 @@ public final class BcdSmartSearch {
     record Scored(LexiconEntry entry, int score, int order) {
     }
 
-    // 打分：整串精确 120 / 前缀 70 / 包含 45；释义整串命中 60；
-    // 逐词同义词命中原 key 34、命中原释义 26；中文长串拆二字片段 22；
+    // 打分：整串精确 120 / 前缀 70 / 包含 45；释义整串命中 60
+    // 逐词同义词命中原 key 34、命中原释义 26；中文长串拆二字片段 22
     // 词段近似（编辑距离 ≤2）14；跳字 10；多词查询全部命中额外 25
     public static int score(LexiconEntry e, String normalizedQuery) {
         if (normalizedQuery.isEmpty()) {
@@ -198,7 +198,7 @@ public final class BcdSmartSearch {
         if (!value.isEmpty() && value.contains(q)) {
             score += 60;
         }
-        // 词元：空白分词 + 中文长串的相邻二字片段（联想式检索）。
+        // 词元：空白分词 + 中文长串的相邻二字片段（联想式检索）
         // 每个词元只取最高档命中，避免同一条词条被同一段文字反复加分
         List<String> tokens = queryTokens(q);
         int hits = 0;
@@ -225,7 +225,7 @@ public final class BcdSmartSearch {
                     }
                 }
             }
-            // 词段近似：key 按空格/下划线/斜杠切段逐段比较，拼错一两个字母也能搜到。
+            // 词段近似：key 按空格/下划线/斜杠切段逐段比较，拼错一两个字母也能搜到
             // 原来拿整个 key 和检索词比编辑距离，长 key 几乎永远 >2，这段近似实际从未生效
             if (best == 0 && token.length() > 2 && nearestSegmentDistance(token, key) <= 2) {
                 best = 14;
@@ -243,7 +243,7 @@ public final class BcdSmartSearch {
         if (hits >= 2) {
             score += Math.min(25, hits * 6);
         }
-        // 权重模式：0=匹配度 1=使用频率 2=混合。
+        // 权重模式：0=匹配度 1=使用频率 2=混合
         // 频率来自搜索栏点击与实际发送的指令，统一记在 search_weights.json
         if (score > 0 && BcdSearchWeights.enabled()) {
             int freq = Math.min(20, BcdSearchWeights.count(originalKey));
@@ -339,7 +339,7 @@ public final class BcdSmartSearch {
         return false;
     }
 
-    // 指令 key 的每一段（按空格/下划线/连字符/斜杠/冒号切）与检索词的最小编辑距离。
+    // 指令 key 的每一段（按空格/下划线/连字符/斜杠/冒号切）与检索词的最小编辑距离
     // 长度差过大直接跳过，避免为每个词条都跑一遍完整的距离矩阵
     private static int nearestSegmentDistance(String token, String key) {
         int best = 99;
@@ -375,7 +375,7 @@ public final class BcdSmartSearch {
         return key.startsWith("/") ? key.substring(1) : key;
     }
 
-    // 跳字匹配：token 的字符按顺序出现在 key 中（/gv → give）。
+    // 跳字匹配：token 的字符按顺序出现在 key 中（/gv → give）
     // 额外要求 key 不能比 token 长太多，否则短词能顺着长 key 一路捡字母，全是噪声
     private static boolean subsequenceFits(String token, String key) {
         if (key.length() > token.length() * 4) {

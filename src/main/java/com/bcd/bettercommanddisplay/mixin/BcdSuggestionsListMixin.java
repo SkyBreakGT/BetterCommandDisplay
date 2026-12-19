@@ -21,8 +21,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.List;
 
-// 渲染时把原版建议列表矩形上报，翻译条据此避让；
-// 建议被隐藏后不再渲染，矩形由渲染层每帧末清理。
+// 渲染时把原版建议列表矩形上报，翻译条据此避让
+// 建议被隐藏后不再渲染，矩形由渲染层每帧末清理
 // 同时负责在每条指令词建议后追加词库中文释义（列表宽度随释义同步加宽）
 @Mixin(CommandSuggestions.SuggestionsList.class)
 public abstract class BcdSuggestionsListMixin {
@@ -72,12 +72,12 @@ public abstract class BcdSuggestionsListMixin {
         }
     }
 
-    // 最宽建议词宽度：列表实例创建后内容不再变化（改输入会重建列表），算一次即可。
+    // 最宽建议词宽度：列表实例创建后内容不再变化（改输入会重建列表），算一次即可
     // 逐帧遍历整份列表跑 font.width 在根位置（几百条候选）时是纯浪费
     @Unique
     private int bcd$maxTextW = -1;
 
-    // 释义列起点：按整份建议列表里最宽的词对齐，所有行的释义从同一 x 开始；
+    // 释义列起点：按整份建议列表里最宽的词对齐，所有行的释义从同一 x 开始
     // 滚动时该宽度不变（取全列表而非可见行），列位置不会左右跳
     @Unique
     private void bcd$drawGlossRows(GuiGraphics g) {
@@ -121,6 +121,6 @@ public abstract class BcdSuggestionsListMixin {
         }
     }
 
-    // 跟随上移、释义加宽与右缘避让都在 CommandSuggestionsMixin 的 showSuggestions 注入里完成；
+    // 跟随上移、释义加宽与右缘避让都在 CommandSuggestionsMixin 的 showSuggestions 注入里完成
     // 这里不再改 rect 字段：写 final 字段会让建议列表构造异常，导致整个列表消失
 }

@@ -5,7 +5,7 @@ import com.bcd.bettercommanddisplay.config.BcdConfig;
 
 import java.util.Locale;
 
-// 性能模式：安卓（FCL 等启动器）与超低配机器自动降开销。
+// 性能模式：安卓（FCL 等启动器）与超低配机器自动降开销
 // 只影响"怎么画、什么时候算"，不删任何功能；设置里可强制开/关
 public final class BcdPerf {
     private static Boolean android = null;
@@ -41,7 +41,7 @@ public final class BcdPerf {
     }
 
     // 安卓的 JVM 里没有 android.os.Build，按系统属性判断：os.name 含 android，
-    // 或 Linux + ARM（桌面 ARM 极少，按安卓处理）。
+    // 或 Linux + ARM（桌面 ARM 极少，按安卓处理）
     // FCL/Pojav 的部分版本会伪装成普通 Linux，再补环境变量与 os.version 判定
     private static boolean detectAndroid() {
         String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);

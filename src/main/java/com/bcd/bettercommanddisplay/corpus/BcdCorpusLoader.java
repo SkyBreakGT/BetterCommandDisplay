@@ -18,16 +18,16 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
-// 语料加载与分块（v7.0 §3.1）。
+// 语料加载与分块（v7.0 §3.1）
 // 目录：config/bettercommanddisplay/corpus/
-// 支持 .txt / .md（按 Markdown 标题分节）与 .json（[{title,text}] 或 {documents:[...]}）。
+// 支持 .txt / .md（按 Markdown 标题分节）与 .json（[{title,text}] 或 {documents:[...]}）
 //
 // 分块规则：
-//   1. 先按标题分节，再按空行分段；
-//   2. 段落累计到 TARGET 字符就切一块，块间保留 OVERLAP 字符重叠，避免答案被切断；
-//   3. 单段超长时按句子边界（中英文标点）继续拆；
-//   4. 小于 MIN 的碎片直接丢弃，避免产生大量无信息块。
-// 全程纯本地读取，不联网；单文件与总块数都有上限，防止误放超大文件把内存吃光。
+//   1. 先按标题分节，再按空行分段
+//   2. 段落累计到 TARGET 字符就切一块，块间保留 OVERLAP 字符重叠，避免答案被切断
+//   3. 单段超长时按句子边界（中英文标点）继续拆
+//   4. 小于 MIN 的碎片直接丢弃，避免产生大量无信息块
+// 全程纯本地读取，不联网；单文件与总块数都有上限，防止误放超大文件把内存吃光
 public final class BcdCorpusLoader {
 
     private static final Path DIR = FMLPaths.CONFIGDIR.get()
@@ -154,7 +154,7 @@ public final class BcdCorpusLoader {
         }
     }
 
-    // 段落累计分块，块间保留 OVERLAP 字符重叠。
+    // 段落累计分块，块间保留 OVERLAP 字符重叠
     // fresh 标记当前缓冲里是否有「本块新内容」：切块后缓冲只剩重叠尾巴，
     // 若此时又触发一次切块，只有尾巴的缓冲不能再单独成块，否则会产生大量与上一块重复的碎片
     private static void chunk(List<BcdCorpusChunk> out, AtomicInteger seq, String source,

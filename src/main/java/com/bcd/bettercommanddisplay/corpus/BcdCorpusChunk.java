@@ -1,8 +1,8 @@
 package com.bcd.bettercommanddisplay.corpus;
 
-// 语料分块（v7.0 §3.1 RAG 分块向量化的数据单元）。
+// 语料分块（v7.0 §3.1 RAG 分块向量化的数据单元）
 // heading 是从 Markdown 标题/JSON title 继承下来的章节名，检索时一并参与打分，
-// 保证「只记得章节名、不记得原文」时也能命中。
+// 保证「只记得章节名、不记得原文」时也能命中
 public record BcdCorpusChunk(int id, String source, String heading, String text, int order) {
 
     public BcdCorpusChunk {

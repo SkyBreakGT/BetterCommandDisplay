@@ -10,9 +10,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
 
-// LLM / 语义检索对外 API（架构设计 v4.0 第六部分）。
-// 主分支只提供接口契约与异步调度，真正的模型推理由实现了 BcdSemanticProvider 的扩展包完成。
-// 没装扩展时：searchSemanticAsync 直接回调空列表，repairNbtSyntax 走启发式修复，零模型开销。
+// LLM / 语义检索对外 API（架构设计 v4.0 第六部分）
+// 主分支只提供接口契约与异步调度，真正的模型推理由实现了 BcdSemanticProvider 的扩展包完成
+// 没装扩展时：searchSemanticAsync 直接回调空列表，repairNbtSyntax 走启发式修复，零模型开销
 public final class BcdLlmApi {
     private BcdLlmApi() {
     }

@@ -17,7 +17,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
-// 图形化 NBT 生成器：Ctrl+N 打开，填物品/名称/多条附魔/额外 NBT 后自动拼成 /give 指令并填回聊天输入框。
+// 图形化 NBT 生成器：Ctrl+N 打开，填物品/名称/多条附魔/额外 NBT 后自动拼成 /give 指令并填回聊天输入框
 // 名称与附魔有独立的图形化输入框，其余标签直接在「额外 NBT」里手写
 // 物品/附魔输入框接词库自动补全：直接输中文名（钻石剑、锋利）也能选中并解析成注册 ID
 public class BcdNbtGeneratorScreen extends Screen {
@@ -26,7 +26,7 @@ public class BcdNbtGeneratorScreen extends Screen {
     // 不再把提示行塞在输入框下面，避免被候选下拉或后渲染的输入框盖住
     private static final int HEAD = 24;
     // 五个输入框（间距 28）到 y=156 结束；y=160 起是候选下拉的固定区域（5 行 × 10 = 52），
-    // 下拉只在这里展开，永远不会压住输入框、提示行和「生成」按钮。
+    // 下拉只在这里展开，永远不会压住输入框、提示行和「生成」按钮
     // 整窗 238 高：240 的 GUI 高度（720p + 自动缩放）刚好放得下
     private static final int LIST_TOP = 160;
     private static final int H = 238;
@@ -106,7 +106,7 @@ public class BcdNbtGeneratorScreen extends Screen {
         StringBuilder nbt = new StringBuilder();
         String name = nameBox.getValue().trim();
         if (!name.isEmpty()) {
-            // 两层转义：先按 JSON 字符串转义反斜杠/双引号，再按 SNBT 单引号串转义反斜杠/单引号。
+            // 两层转义：先按 JSON 字符串转义反斜杠/双引号，再按 SNBT 单引号串转义反斜杠/单引号
             // 只转 JSON 会把名字里的 ' 当成 SNBT 字符串结束符，整条指令直接解析失败
             String json = name.replace("\\", "\\\\").replace("\"", "\\\"");
             String snbt = json.replace("\\", "\\\\").replace("'", "\\'");
@@ -183,7 +183,7 @@ public class BcdNbtGeneratorScreen extends Screen {
         this.minecraft.setScreen(new BcdChatScreen(cmd, back));
     }
 
-    // 生成前的合法性检查：注册 ID 只允许小写字母/数字/下划线/点/横线/冒号，物品还允许尾随一段 SNBT。
+    // 生成前的合法性检查：注册 ID 只允许小写字母/数字/下划线/点/横线/冒号，物品还允许尾随一段 SNBT
     // 中文名（多候选未选中）会被判为非法，避免把 "/give @s 木板 1" 这种废指令塞回聊天框
     private static boolean isRegistryId(String s) {
         if (s.isEmpty()) {
@@ -203,7 +203,7 @@ public class BcdNbtGeneratorScreen extends Screen {
     }
 
     // 中文名 → 注册 ID：先按完整 ID 精确命中，再按语言名精确命中；同名多条（如"木板"）不擅自猜，
-    // 保留原文让服务端给出明确报错，比生成一条错误物品更安全。
+    // 保留原文让服务端给出明确报错，比生成一条错误物品更安全
     // 唯一例外：附魔常被原版和多个模组重复收录，同名里只有一条原版（key 不带命名空间）时取它，
     // 否则 id 会留在中文原文上，/give 直接报非法 ID
     private static String resolve(String raw, String type) {
@@ -289,7 +289,7 @@ public class BcdNbtGeneratorScreen extends Screen {
         return sugType + '|' + sugQuery(sugField) + '|' + LexiconManager.version();
     }
 
-    // 补全检索词：附魔框支持多条（锋利5, 耐久3），只对最后一条生效；
+    // 补全检索词：附魔框支持多条（锋利5, 耐久3），只对最后一条生效
     // 物品框里手写的 NBT 不参与检索，否则 "{display:...}" 会把候选全过滤掉
     private String sugQuery(EditBox box) {
         String q = box.getValue().trim();
@@ -330,7 +330,7 @@ public class BcdNbtGeneratorScreen extends Screen {
         }
         String q = BcdSmartSearch.normalize(query);
         if (q.isEmpty()) {
-            // 附魔框空着、或刚勾完一条只剩分隔符：列出全部附魔，供直接连续勾选多条；
+            // 附魔框空着、或刚勾完一条只剩分隔符：列出全部附魔，供直接连续勾选多条
             // 物品框空着时不弹（那只是还没开始输入）
             if (box == enchBox) {
                 List<LexiconEntry> all = new ArrayList<>();
@@ -490,7 +490,7 @@ public class BcdNbtGeneratorScreen extends Screen {
         setFocused(enchBox);
     }
 
-    // 补全下拉的矩形：{x, y, w, rows}；没有候选时返回 null。
+    // 补全下拉的矩形：{x, y, w, rows}；没有候选时返回 null
     // 固定在输入框下方的专用区域，不再贴着焦点框上下翻——贴着画会压住别的输入框和提示文字，
     // 半透明背景下还会和底下的字糊成一团
     private int[] sugRect() {
@@ -627,7 +627,7 @@ public class BcdNbtGeneratorScreen extends Screen {
             if (idx == hoverSug) {
                 g.fill(r[0] + 1, ry, r[0] + r[2] - 1, ry + SUG_ROW, 0x40FFFFFF);
             }
-            // 左侧注册 ID，右侧中文名；两侧各占一半，长名字截断，不挤掉对方。
+            // 左侧注册 ID，右侧中文名；两侧各占一半，长名字截断，不挤掉对方
             // 附魔多选：已勾选的行首打绿点、文字染绿，再点一次即取消
             int half = (r[2] - 8 - (scrollable ? 4 : 0)) / 2;
             boolean picked = sugField == enchBox && enchPicked(enchBox.getValue(), e);

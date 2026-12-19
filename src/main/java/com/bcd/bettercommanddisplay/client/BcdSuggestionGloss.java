@@ -23,8 +23,8 @@ public final class BcdSuggestionGloss {
     private BcdSuggestionGloss() {
     }
 
-    // 当前输入中"建议词将要替换的位置"之前的部分：最后一个空格之前；
-    // 无空格说明在根位置，指令（/t）基座是 "/"，宏（#reset）基座是空串（宏词条 key 自带 #）；
+    // 当前输入中"建议词将要替换的位置"之前的部分：最后一个空格之前
+    // 无空格说明在根位置，指令（/t）基座是 "/"，宏（#reset）基座是空串（宏词条 key 自带 #）
     // 普通聊天既不是指令也不是宏，不做释义。光标不在末尾的极少数场景查不到就不显示
     private static String base(String originalContents) {
         if (originalContents == null || originalContents.isEmpty()) {

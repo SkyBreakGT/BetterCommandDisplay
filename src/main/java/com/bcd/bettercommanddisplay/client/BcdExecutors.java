@@ -10,8 +10,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 // 统一线程池：所有后台任务（词库加载、权重写盘、索引构建、图片解码、导出）
-// 都走这里，避免到处 new Thread 造成线程数失控。
-// 词库加载与写盘各自独占单线程：串行执行、不需要加锁，也不会互相抢 IO。
+// 都走这里，避免到处 new Thread 造成线程数失控
+// 词库加载与写盘各自独占单线程：串行执行、不需要加锁，也不会互相抢 IO
 public final class BcdExecutors {
     private BcdExecutors() {
     }

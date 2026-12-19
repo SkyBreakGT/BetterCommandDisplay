@@ -79,7 +79,7 @@ public final class BcdFloatPanels {
     private BcdFloatPanels() {
     }
 
-    // 打开聊天时两框默认显示：搜索框与报错框常驻右上角（可拖动、可经底部按钮/Alt+B/Alt+G 关闭）；
+    // 打开聊天时两框默认显示：搜索框与报错框常驻右上角（可拖动、可经底部按钮/Alt+B/Alt+G 关闭）
     // 报错框另有新报错自动弹出兜底（onNewError），手动关闭后也不会错过
     public static void onChatOpen() {
         searchOpen = BcdConfig.ENABLE_SEARCH_PANEL.get();
@@ -225,6 +225,10 @@ public final class BcdFloatPanels {
         return BcdHudOverlay.parseHex(BcdConfig.COLOR_VALUE.get(), 0x60E060);
     }
 
+    private static int bgTint() {
+        return BcdHudOverlay.parseHex(BcdConfig.CONFIG_BG_COLOR.get(), 0x101014);
+    }
+
     // 压暗到指定亮度并叠加 alpha，用于标题栏、边框这类大面积色块
     private static int themeShade(float brightness, int alpha) {
         int rgb = theme();
@@ -236,7 +240,7 @@ public final class BcdFloatPanels {
 
     public static void render(GuiGraphics g, int screenWidth, int screenHeight) {
         pendingHoverTip = null;
-        // 帧步长只算一次：搜索框与报错框共用，避免各调时钟出现亚毫秒级偏差。
+        // 帧步长只算一次：搜索框与报错框共用，避免各调时钟出现亚毫秒级偏差
         // 用 Util.getMillis()（单调时钟）而不是墙钟，系统时间被校正时动画不会跳帧
         long now = net.minecraft.Util.getMillis();
         frameDt = lastFrameMs == 0 ? 0f : Math.min(50f, (float) (now - lastFrameMs));
@@ -312,7 +316,7 @@ public final class BcdFloatPanels {
         return errorOpen && BcdConfig.ENABLE_ERROR_PANEL.get() && errorProg >= 1f;
     }
 
-    // 报错框没有过滤行与分类行，高度只按标题 + 条目区算；
+    // 报错框没有过滤行与分类行，高度只按标题 + 条目区算
     // 搜索框常驻在它上方，屏幕高度不够时按剩余空间收缩行数，否则面板会长出屏幕底部
     private static int errorVisibleRows() {
         int screenH = Minecraft.getInstance().getWindow().getGuiScaledHeight();
@@ -539,7 +543,7 @@ public final class BcdFloatPanels {
         return list.get(row);
     }
 
-    // 词条归属标签：可用/不可用后要标 [原版] 或 [某模组]。
+    // 词条归属标签：可用/不可用后要标 [原版] 或 [某模组]
     // 按 mod_id 缓存，词库重载或切换语言时整体失效
     private static final Map<String, String> OWNER_LABELS = new HashMap<>();
     private static int ownerCacheRev = -1;
@@ -580,7 +584,7 @@ public final class BcdFloatPanels {
         errorY = -1;
     }
 
-    // 过滤行输入字符（聊天 charTyped 转发），返回 true 表示已消费。
+    // 过滤行输入字符（聊天 charTyped 转发），返回 true 表示已消费
     // 中文经输入法提交后也走这里，不能再按 ASCII/非 ASCII 区分：
     // 之前非 ASCII 直接放弃焦点把字丢给聊天框，表现为"英文能搜、中文一打就跳走"
     public static boolean filterChar(char c) {
@@ -759,9 +763,9 @@ public final class BcdFloatPanels {
                     BcdBackground.width(), BcdBackground.height());
             g.setColor(1f, 1f, 1f, 1f);
             // 半透明黑层保证文字可读
-            g.fill(searchX, py, searchX + W, py + h, fade(0x90000000, t));
+            g.fill(searchX, py, searchX + W, py + h, fade(0x90000000 | bgTint(), t));
         } else {
-            g.fill(searchX, py, searchX + W, py + h, fade(0xE0000000, t));
+            g.fill(searchX, py, searchX + W, py + h, fade(0xE0000000 | bgTint(), t));
         }
         g.fill(searchX, py, searchX + W, py + HEAD, fade(onBar ? themeShade(0.55f, 0x90) : themeShade(0.45f, 0x70), t));
         g.drawString(font, BcdTextCache.get("screen.bcd.search.title"), searchX + 5, py + 3, fade(0xFFFFFF, t), false);
@@ -815,7 +819,7 @@ public final class BcdFloatPanels {
             int color = val.isEmpty() ? 0x606060 : theme();
             String text = val.isEmpty()
                     ? BcdTextCache.get("hud.bcd.untranslated") : val;
-            // 指令词条右侧标注服务器可用性：可用=绿"可用[词库]"，不可用=红"不可用[词库]"；不在世界不标注。
+            // 指令词条右侧标注服务器可用性：可用=绿"可用[词库]"，不可用=红"不可用[词库]"；不在世界不标注
             // 标注必须给释义留出最小宽度：长模组名会把释义整列挤没，只剩"类.."
             Boolean avail = BcdCommandAvailability.available(e.key());
             int valX = searchX + 114;
@@ -844,7 +848,7 @@ public final class BcdFloatPanels {
             int starX = searchX + W - 14;
             g.drawString(font, fav ? "★" : "☆", starX, y + 1,
                     fade(fav ? 0xFFD700 : 0x606060, t), false);
-            // 悬停就给完整指令，不再只在被截断时才弹；释义也没放下的话补第二行；
+            // 悬停就给完整指令，不再只在被截断时才弹；释义也没放下的话补第二行
             // 来源标签被截断时在提示里补完整词库名
             if (hovered && catDrop == 0) {
                 String tip = font.width(text) > Math.max(1, valClip) ? e.key() + "\n" + text : e.key();
@@ -904,9 +908,9 @@ public final class BcdFloatPanels {
             g.blit(bg, errorX, py, W, h, 0, 0, BcdBackground.width(), BcdBackground.height(),
                     BcdBackground.width(), BcdBackground.height());
             g.setColor(1f, 1f, 1f, 1f);
-            g.fill(errorX, py, errorX + W, py + h, fade(0x90000000, t));
+            g.fill(errorX, py, errorX + W, py + h, fade(0x90000000 | bgTint(), t));
         } else {
-            g.fill(errorX, py, errorX + W, py + h, fade(0xE0000000, t));
+            g.fill(errorX, py, errorX + W, py + h, fade(0xE0000000 | bgTint(), t));
         }
         g.fill(errorX, py, errorX + W, py + HEAD, fade(onBar ? themeShade(0.55f, 0x90) : themeShade(0.45f, 0x70), t));
         String title = BcdTextCache.get("screen.bcd.error.title");
@@ -923,7 +927,7 @@ public final class BcdFloatPanels {
                             + " · v" + BetterCommandDisplay.VERSION,
                     errorX + 6, py + HEAD + 3, fade(0x808080, t), false);
         }
-        // 条目按面板宽度自动换行（每条最多 2 行，超出末行加 .. 截断），装满可视高度为止；
+        // 条目按面板宽度自动换行（每条最多 2 行，超出末行加 .. 截断），装满可视高度为止
         // 布局同步写入 errorRowHits 供点击复制命中
         List<int[]> hits = new ArrayList<>();
         int y = py + HEAD;
@@ -1099,7 +1103,7 @@ public final class BcdFloatPanels {
     }
 
     // 指令 key 用中段省略：同一模组下的条目根名相同，只砍尾部会让整列变成一模一样的 ".."，
-    // 保留首尾才能区分 class_exists / config / debug 这类子指令。
+    // 保留首尾才能区分 class_exists / config / debug 这类子指令
     // 开头固定占一半宽度：原先先塞满结尾，长条目会只剩 ".articles" 这种尾巴，看不出是哪条根指令
     private static String clipMid(Font font, String s, int width) {
         if (font.width(s) <= width) {

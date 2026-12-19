@@ -12,11 +12,11 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-// 语料检索索引（v7.0 §3.1 RAG 的本地检索部分）。
+// 语料检索索引（v7.0 §3.1 RAG 的本地检索部分）
 // 倒排索引 + BM25-lite 打分：中文按 2-gram、英文/数字按整词切分，
-// 标题命中额外加权。纯内存计算，单次查询在毫秒级，不联网、不阻塞渲染线程。
+// 标题命中额外加权。纯内存计算，单次查询在毫秒级，不联网、不阻塞渲染线程
 //
-// 向量重排（Embedding）是可选增强，由扩展包提供；没装扩展时这里的纯关键词检索仍然可用。
+// 向量重排（Embedding）是可选增强，由扩展包提供；没装扩展时这里的纯关键词检索仍然可用
 public final class BcdCorpusIndex {
 
     private static final Pattern TOKEN = Pattern.compile("[\\p{IsHan}\\p{L}\\p{N}_]+");
@@ -108,7 +108,7 @@ public final class BcdCorpusIndex {
         }
         float[] qv = queryVector(query);
         if (qv == null) {
-            // 向量还没算好（首查或刚重建）：本次先返回关键词结果。
+            // 向量还没算好（首查或刚重建）：本次先返回关键词结果
             // 若模型此刻才加载完成，这里顺手补一次向量构建，实现自动重试
             if (vectors == null && provider.available()) {
                 buildVectorsAsync(idx.chunks);
@@ -136,7 +136,7 @@ public final class BcdCorpusIndex {
         return list.size() > limit ? List.copyOf(list.subList(0, limit)) : List.copyOf(list);
     }
 
-    // 纯关键词检索（BM25-lite），也是向量重排的候选来源。
+    // 纯关键词检索（BM25-lite），也是向量重排的候选来源
     // idx 由调用方传入，保证与向量数组来自同一份索引快照
     private static List<Hit> searchKeyword(Index idx, String query, int limit) {
         if (idx.chunks.isEmpty() || query == null || query.isBlank() || limit <= 0) {
@@ -248,7 +248,7 @@ public final class BcdCorpusIndex {
         }
     }
 
-    // 查询向量：缓存命中就直接用于重排；未命中则调度后台计算，本次先返回关键词结果。
+    // 查询向量：缓存命中就直接用于重排；未命中则调度后台计算，本次先返回关键词结果
     // 这样输入过程永远不阻塞渲染帧
     private static float[] queryVector(String query) {
         synchronized (QUERY_CACHE) {
@@ -314,7 +314,7 @@ public final class BcdCorpusIndex {
         return dot / (Math.sqrt(na) * Math.sqrt(nb));
     }
 
-    // 分块内容指纹：块数、每块文本与标题的 hash 按顺序混入。
+    // 分块内容指纹：块数、每块文本与标题的 hash 按顺序混入
     // 任一块内容变化都会改变指纹，从而让旧向量缓存失效
     private static long fingerprint(List<BcdCorpusChunk> chunks) {
         long fp = 1125899906842597L;

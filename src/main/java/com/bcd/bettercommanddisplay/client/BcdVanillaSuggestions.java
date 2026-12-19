@@ -17,7 +17,7 @@ public final class BcdVanillaSuggestions {
     // 位移上限：其它聊天模组可能把输入框挪得很高，位移全量跟随会把建议列表顶出屏幕外
     private static final int MAX_LIFT = 40;
 
-    // 输入框相对原版贴屏底位置上移的像素（0 = 未上移或不在聊天界面）。
+    // 输入框相对原版贴屏底位置上移的像素（0 = 未上移或不在聊天界面）
     // 原版建议列表与指令报错条都以屏幕底边为锚点，必须按此值同步上移才能继续贴着输入框上方
     public static int inputLift() {
         try {

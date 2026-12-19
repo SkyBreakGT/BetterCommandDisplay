@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 // 常用界面文案缓存：浮动框每帧都要画几十个标签，逐帧 Component.translatable(...).getString()
-// 会反复走语言表查找并产生大量临时对象。这里按当前语言缓存，切语言时整表清空。
+// 会反复走语言表查找并产生大量临时对象。这里按当前语言缓存，切语言时整表清空
 // 读取走 ConcurrentHashMap 无锁快路径，避免每帧几十次 synchronized 抢锁
 public final class BcdTextCache {
     private static final Map<String, String> CACHE = new ConcurrentHashMap<>();

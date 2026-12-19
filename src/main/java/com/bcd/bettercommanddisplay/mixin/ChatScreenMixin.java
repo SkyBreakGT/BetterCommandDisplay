@@ -235,7 +235,7 @@ public abstract class ChatScreenMixin extends Screen {
             cir.setReturnValue(true);
             return;
         }
-        // Ctrl+Enter：呼出专注模式多行编辑器（v7.0 §3.4）。
+        // Ctrl+Enter：呼出专注模式多行编辑器（v7.0 §3.4）
         // 提交时把多行压缩成单行写回输入框，不改变原版发送路径
         if (net.minecraft.client.gui.screens.Screen.hasControlDown()
                 && (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER)
@@ -326,7 +326,7 @@ public abstract class ChatScreenMixin extends Screen {
             cir.setReturnValue(true);
             return;
         }
-        // 有选区时优先复制选区，否则走输入框原版行为。
+        // 有选区时优先复制选区，否则走输入框原版行为
         // 只有聊天输入框持有焦点时才处理：ChatScreen 子类（第三方聊天增强）可能有自己的输入组件
         if (BcdConfig.DRAG_SELECT_COPY.get() && Screen.hasControlDown() && key == GLFW.GLFW_KEY_C
                 && this.input.isFocused() && BcdChatSelection.hasSelection()) {
@@ -749,10 +749,10 @@ public abstract class ChatScreenMixin extends Screen {
         BcdChatSelection.clear();
     }
 
-    // 原版那条深色底栏是写死画在屏底（height-14 ~ height-2）的，与输入框坐标无关。
-    // 只挪输入框会看到文字悬空、底栏留在原处，看起来像"输入栏位置没变"。
+    // 原版那条深色底栏是写死画在屏底（height-14 ~ height-2）的，与输入框坐标无关
+    // 只挪输入框会看到文字悬空、底栏留在原处，看起来像"输入栏位置没变"
     // 这里把底栏整条抬高（上沿和下沿都改），否则只有上沿移动会让底栏越拉越高，
-    // 屏幕底部留下一整条黑边，翻译条也会落在这条黑边上，看起来像"黑框 + 错位"。
+    // 屏幕底部留下一整条黑边，翻译条也会落在这条黑边上，看起来像"黑框 + 错位"
     // 用 @ModifyArg 只改 y：@Redirect 是独占注入，与其它聊天模组重定向同一处会启动崩溃
     @ModifyArg(method = "render", index = 1, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/gui/GuiGraphics;fill(IIIII)V"))

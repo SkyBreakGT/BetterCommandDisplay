@@ -3,8 +3,8 @@ package com.bcd.bettercommanddisplay.client;
 import com.bcd.bettercommanddisplay.BetterCommandDisplay;
 
 // 内存红线：词库加载、搜索索引构建、图片解码等大内存操作前先检查剩余堆内存，
-// 不足时直接放弃/降级，避免触发 Full GC 甚至 OOM 把游戏带崩。
-// 判定用 max - total + free（已分配但未用的也算可回收），比单看 free 更准。
+// 不足时直接放弃/降级，避免触发 Full GC 甚至 OOM 把游戏带崩
+// 判定用 max - total + free（已分配但未用的也算可回收），比单看 free 更准
 public final class BcdMemoryGuard {
     private BcdMemoryGuard() {
     }
@@ -43,8 +43,8 @@ public final class BcdMemoryGuard {
         return freeMb() <= lowThresholdMb;
     }
 
-    // 词库加载前调用：返回建议的单文件体积上限（字节）。
-    // 内存越紧张上限越低，保证多文件加起来不会把堆撑爆。
+    // 词库加载前调用：返回建议的单文件体积上限（字节）
+    // 内存越紧张上限越低，保证多文件加起来不会把堆撑爆
     public static long lexiconFileCapBytes(long defaultCap) {
         long free = freeMb();
         if (free >= 512) {

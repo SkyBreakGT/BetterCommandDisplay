@@ -24,10 +24,10 @@ import java.util.Set;
 
 // 筛选器实体高亮：聊天框里输入 @e/@a/@p/@r/@s、type=、name=、玩家名、
 // 实体名（含中文名）或掉落物名时，给世界里被这些选择器命中的实体套上原版发光轮廓
-// （光灵箭同款效果）。纯客户端判定与渲染，不发送任何数据。
+// （光灵箭同款效果）。纯客户端判定与渲染，不发送任何数据
 //
 // 性能约束：shouldGlow 每帧对每个实体调用，必须 O(1)。所有解析只在输入变化时做一次，
-// @p/@r 的目标每个客户端 tick 计算一次并缓存，逐帧只做集合查表与字符串比较。
+// @p/@r 的目标每个客户端 tick 计算一次并缓存，逐帧只做集合查表与字符串比较
 public final class BcdEntityHighlight {
     private static volatile Plan plan = Plan.EMPTY;
     private static volatile boolean on = false;
@@ -501,7 +501,7 @@ public final class BcdEntityHighlight {
         return map;
     }
 
-    // 实体本地化名：中文/英文客户端下都能用"僵尸"/"Zombie"高亮。
+    // 实体本地化名：中文/英文客户端下都能用"僵尸"/"Zombie"高亮
     // 只在首次遇到未知词元时构建一次，之后全部查表
     private static Map<String, EntityType<?>> typeNameLookup() {
         Map<String, EntityType<?>> map = typeNameLookup;

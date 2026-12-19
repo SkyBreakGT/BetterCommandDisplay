@@ -17,7 +17,7 @@ import java.util.Locale;
 import java.util.Set;
 
 // 收藏指令：把常用指令 key 持久化到 favorites.json，搜索面板可按「收藏」筛选，
-// 输入 / 时收藏项置顶。读写都在后台线程，不阻塞渲染。
+// 输入 / 时收藏项置顶。读写都在后台线程，不阻塞渲染
 public final class BcdFavorites {
     private BcdFavorites() {
     }

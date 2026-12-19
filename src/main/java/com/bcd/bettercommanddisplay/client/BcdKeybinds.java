@@ -52,8 +52,8 @@ public final class BcdKeybinds {
     private BcdKeybinds() {
     }
 
-    // 原版 matches 只比主键位、不看修饰键，聊天里打 r/o/e/b 就会触发快捷键。
-    // isActiveAndMatches 会按 KeyConflictContext 校验修饰键是否真的按着。
+    // 原版 matches 只比主键位、不看修饰键，聊天里打 r/o/e/b 就会触发快捷键
+    // isActiveAndMatches 会按 KeyConflictContext 校验修饰键是否真的按着
     public static boolean triggered(KeyMapping mapping, int keyCode, int scanCode) {
         return mapping.isActiveAndMatches(InputConstants.getKey(keyCode, scanCode));
     }
@@ -75,7 +75,7 @@ public final class BcdKeybinds {
             return;
         }
         // 先清掉当前界面再开聊天：部分模组会在自己的 Screen 里拦截 setScreen，
-        // 先置 null 让清理逻辑跑完再挂载 ChatScreen，能多绕过一层禁用。
+        // 先置 null 让清理逻辑跑完再挂载 ChatScreen，能多绕过一层禁用
         // 记录来源界面：从设置/词库页面强制唤出时，关闭聊天回到原页面而不是直接回游戏
         Screen prev = mc.screen;
         Screen back = prev instanceof ChatScreen ? null : prev;
@@ -98,7 +98,7 @@ public final class BcdKeybinds {
         private Runtime() {
         }
 
-        // 旧版默认是 Ctrl+R/O/E/B，options.txt 里已存着这四组值，改默认值对老玩家不生效。
+        // 旧版默认是 Ctrl+R/O/E/B，options.txt 里已存着这四组值，改默认值对老玩家不生效
         // 只在"仍是旧的默认键"时迁移一次，玩家自己改过的键不动
         private static void migrateOldDefaults() {
             migrated = true;

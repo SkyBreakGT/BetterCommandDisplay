@@ -5,7 +5,7 @@ import net.minecraft.network.chat.Component;
 
 import java.nio.file.Path;
 
-// 跨平台文件操作：PC 端直接调系统文件管理器打开目录；
+// 跨平台文件操作：PC 端直接调系统文件管理器打开目录
 // 安卓/FCL 没有可用的系统文件管理器入口，回退为把绝对路径复制到剪贴板并提示玩家
 public final class BcdPlatform {
     private BcdPlatform() {

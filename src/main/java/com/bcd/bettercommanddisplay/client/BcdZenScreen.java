@@ -8,12 +8,12 @@ import org.lwjgl.glfw.GLFW;
 
 import java.util.function.Consumer;
 
-// 沉浸式专注模式（v7.0 §3.4）。
+// 沉浸式专注模式（v7.0 §3.4）
 // 在聊天输入框按 Ctrl+Enter 呼出半屏多行编辑器：长指令、复杂 NBT 可以分多行书写，
-// 提交时把换行压缩成单行再写回输入框。纯客户端，不改变任何发送路径。
+// 提交时把换行压缩成单行再写回输入框。纯客户端，不改变任何发送路径
 //
 // 编辑器是自绘的（1.20.1 没有 MultiLineEditBox）：维护单个 StringBuilder + 光标索引，
-// 渲染时按行切分，附带轻量语法高亮（指令词 / 选择器 / NBT / 字符串）。
+// 渲染时按行切分，附带轻量语法高亮（指令词 / 选择器 / NBT / 字符串）
 public final class BcdZenScreen extends Screen {
 
     private static final int LINE_H = 10;
@@ -102,7 +102,7 @@ public final class BcdZenScreen extends Screen {
         super.render(g, mouseX, mouseY, partialTick);
     }
 
-    // 轻量语法高亮：指令词黄色、@选择器青色、NBT 括号优先、引号内灰色。
+    // 轻量语法高亮：指令词黄色、@选择器青色、NBT 括号优先、引号内灰色
     // 逐字符扫描，单行最多几百字符，渲染开销可忽略
     private void drawHighlighted(GuiGraphics g, String line, int x, int y) {
         int i = 0;
@@ -399,7 +399,7 @@ public final class BcdZenScreen extends Screen {
 
     // ── 提交 / 取消 ──
 
-    // 压缩规则：换行变空格、连续空白合并、首尾去空白。
+    // 压缩规则：换行变空格、连续空白合并、首尾去空白
     // 只在提交时做一次，编辑过程中保留用户的原始排版
     private void commit() {
         String flat = text.toString().replace('\n', ' ').replace('\r', ' ')

@@ -12,9 +12,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-// 宏录制：记录玩家实际发送的指令/聊天与间隔，生成有序步骤（每条带前置延时）。
-// 支持暂停/继续/取消；停止后返回步骤交给编辑界面（BcdMacroScreen）做可视化编辑再保存。
-// 普通聊天按「#chat: 文本」记录，执行时原样重发为聊天，不会与指令混淆。
+// 宏录制：记录玩家实际发送的指令/聊天与间隔，生成有序步骤（每条带前置延时）
+// 支持暂停/继续/取消；停止后返回步骤交给编辑界面（BcdMacroScreen）做可视化编辑再保存
+// 普通聊天按「#chat: 文本」记录，执行时原样重发为聊天，不会与指令混淆
 public final class BcdMacroRecorder {
     private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("HHmmss");
     // 单步延时的夹取区间（毫秒）：过短合并、过长封顶，避免宏里塞满零延时或几十秒空等

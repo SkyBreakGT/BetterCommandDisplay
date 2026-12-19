@@ -22,8 +22,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 // 聊天翻译调度器：翻译本身由扩展包通过 BcdTranslateProvider 提供，这里只负责
-// 「哪种消息要翻、翻了之后怎么显示、自己发言要不要替换后再发」。
-// 设计红线：没有提供者 / 翻译失败 / 超时，一律保留原文，绝不让玩家看不到消息。
+// 「哪种消息要翻、翻了之后怎么显示、自己发言要不要替换后再发」
+// 设计红线：没有提供者 / 翻译失败 / 超时，一律保留原文，绝不让玩家看不到消息
 public final class BcdChatTranslate {
     private BcdChatTranslate() {
     }
@@ -181,7 +181,7 @@ public final class BcdChatTranslate {
 
     // ── 彩蛋成就「!？译!？」──
     // 作为纯客户端模组无法注册真正的进度，这里用「连续 10 次同语言翻译」触发一次提示并落盘，
-    // 保证只触发一次（唯一成就）。未来服务端模式可换成真实 Advancement。
+    // 保证只触发一次（唯一成就）。未来服务端模式可换成真实 Advancement
 
     private static void countSameLang() {
         if (eggUnlocked()) {

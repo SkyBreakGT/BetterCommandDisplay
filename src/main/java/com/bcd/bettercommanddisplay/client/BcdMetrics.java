@@ -6,8 +6,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 
-// 轻量性能指标采集：词库加载耗时、搜索耗时、GC、内存、线程池。
-// 全部用原子计数，无锁，采集开销纳秒级，不影响游戏帧。
+// 轻量性能指标采集：词库加载耗时、搜索耗时、GC、内存、线程池
+// 全部用原子计数，无锁，采集开销纳秒级，不影响游戏帧
 public final class BcdMetrics {
     private BcdMetrics() {
     }

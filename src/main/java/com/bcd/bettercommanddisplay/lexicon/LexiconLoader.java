@@ -176,7 +176,7 @@ public final class LexiconLoader {
         return s.startsWith("/") ? s.substring(1) : s;
     }
 
-    // 版本门槛比较：支持 ">=1.2.3" ">1.2.3" "<=1.2.3" "<1.2.3" "==1.2.3" "1.2.3"（缺省 >=）。
+    // 版本门槛比较：支持 ">=1.2.3" ">1.2.3" "<=1.2.3" "<1.2.3" "==1.2.3" "1.2.3"（缺省 >=）
     // 解析失败一律放行——宁可加载后行为异常写日志，也不要因为写错一个空格就静默吞掉整份词库
     private static boolean meetsVersion(String require, String current) {
         String s = require == null ? "" : require.trim();

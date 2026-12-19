@@ -17,7 +17,7 @@ public final class ClientSetup {
         // 内存红线阈值：低配机器放宽一些，避免误跳过词库加载
         long threshold = BcdPerf.lowEnd() ? 96 : 128;
         BcdMemoryGuard.setLowThresholdMb(threshold);
-        // 安卓 / FCL 上先让游戏本体完成加载，6 秒后再读词库；
+        // 安卓 / FCL 上先让游戏本体完成加载，6 秒后再读词库
         // 期间玩家打开聊天会自动提前加载，不影响正常使用
         long delay = 0;
         try {
@@ -28,7 +28,7 @@ public final class ClientSetup {
             // 平台判定失败时按 PC 处理，直接预加载
         }
         LexiconManager.preloadAsync(delay);
-        // bcd-pack 离线包：packs/ 目录存在时才起后台线程装配（绝大多数玩家没有该目录，零开销）。
+        // bcd-pack 离线包：packs/ 目录存在时才起后台线程装配（绝大多数玩家没有该目录，零开销）
         // 装配出新生效词库时再触发一次 reload，保证首次启动也能用上包里的内容
         startPackLoad();
         // 语料索引：corpus/ 目录存在时才在后台分块建索引，否则直接跳过
@@ -51,7 +51,7 @@ public final class ClientSetup {
         BcdFavorites.load();
         BcdErrorPanel.installUncaughtHandler();
         // 游戏退出时干净关闭线程池，给挂起的写盘操作 2 秒刷盘时间，
-        // 避免权重/宏文件写到一半被强制中断导致损坏。
+        // 避免权重/宏文件写到一半被强制中断导致损坏
         // Forge 1.20.1 没有 FMLClientStoppedEvent，用 JVM shutdown hook 兜底
         Runtime.getRuntime().addShutdownHook(new Thread(BcdExecutors::shutdown, "BCD-Shutdown"));
     }
@@ -126,7 +126,7 @@ public final class ClientSetup {
             BcdChatTranslate.onIncoming(event);
         }
 
-        // 全局 TTS 播报：只在开关打开时才取消息文本，关闭状态下零额外开销。
+        // 全局 TTS 播报：只在开关打开时才取消息文本，关闭状态下零额外开销
         // 1.20.1 Forge 把事件拆成 System / Player 两个子类，isOverlay() 只在 System 上有：
         // 动作栏消息（overlay=true）不播报，避免每 tick 刷动作栏时语音不停
         @SubscribeEvent

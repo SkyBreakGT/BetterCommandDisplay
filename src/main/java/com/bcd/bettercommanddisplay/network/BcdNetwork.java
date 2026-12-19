@@ -18,7 +18,7 @@ import java.nio.file.Path;
 import java.util.Locale;
 import java.util.function.Supplier;
 
-// 双端词库下发：服务端配套模组经该通道把词库 JSON 原文推给客户端，客户端落盘为 server-<地址>.json 并重载。
+// 双端词库下发：服务端配套模组经该通道把词库 JSON 原文推给客户端，客户端落盘为 server-<地址>.json 并重载
 // 通道名、协议版本、消息索引必须和服务端模组完全一致；消息就是一条 UTF 字符串（词库文件原文）
 public final class BcdNetwork {
     private static final String PROTOCOL_VERSION = "1";

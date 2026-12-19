@@ -14,8 +14,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-// 注入 EditBox 而非 ChatScreen：原版 ChatScreen 没有重写 charTyped，Mixin 无法定位混淆映射。
-// 拦截器由 filterFocused 静态守卫，只有聊天搜索浮动框过滤行聚焦时才会消费字符。
+// 注入 EditBox 而非 ChatScreen：原版 ChatScreen 没有重写 charTyped，Mixin 无法定位混淆映射
+// 拦截器由 filterFocused 静态守卫，只有聊天搜索浮动框过滤行聚焦时才会消费字符
 @Mixin(EditBox.class)
 public abstract class EditBoxMixin {
     @Unique

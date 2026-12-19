@@ -13,8 +13,8 @@ import java.util.List;
 import java.util.Locale;
 
 // 宏的统一存取层：把「指令宏 / 按钮宏」都表示成有序步骤（每条指令带自己的前置延时），
-// 序列化时转换成执行器认识的 "#wait: N ||| /cmd" 格式，因此旧的宏文件与录制结果直接兼容。
-// 磁盘写入仍复用 macros.json（词库文件），不引入第二套存储。
+// 序列化时转换成执行器认识的 "#wait: N ||| /cmd" 格式，因此旧的宏文件与录制结果直接兼容
+// 磁盘写入仍复用 macros.json（词库文件），不引入第二套存储
 public final class BcdMacroStore {
 
     // 单步：delayMs 表示"执行这条指令前等待多久"，第一条通常为 0

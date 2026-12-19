@@ -8,9 +8,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-// 翻译条的分段文本模型：每一段带自己的颜色，方便「每个译文取它对应原文词的颜色」。
+// 翻译条的分段文本模型：每一段带自己的颜色，方便「每个译文取它对应原文词的颜色」
 // 同时负责把物品/实体参数后面的 SNBT 内容（{display:{Name:'...'},Enchantments:[...]}）
-// 翻成可读的中文片段，否则整段 NBT 会原样堆在翻译条上而且一个字都看不懂。
+// 翻成可读的中文片段，否则整段 NBT 会原样堆在翻译条上而且一个字都看不懂
 public final class BcdBarText {
     // 颜色占位：渲染时才换成当前主题色（释义色），改主题色不用重建模型
     public static final int THEME = -1;
@@ -24,7 +24,7 @@ public final class BcdBarText {
     }
 
     // SNBT 键名中文映射：全部用小写键存储，keyLabel 会把输入也转小写再查，
-    // 因此 PascalCase（CustomName）、snake_case（active_effects）都能命中；未收录的保留原文。
+    // 因此 PascalCase（CustomName）、snake_case（active_effects）都能命中；未收录的保留原文
     private static final Map<String, String> KEYS = Map.ofEntries(
             // 文本组件 / 展示
             Map.entry("display", "显示"),

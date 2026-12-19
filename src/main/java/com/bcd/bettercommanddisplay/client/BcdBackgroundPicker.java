@@ -12,7 +12,7 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 import java.nio.file.Files;
 
-// 原生系统文件选择器：PC 弹出系统选图框，自动转 PNG 写入 background.png 并热重载。
+// 原生系统文件选择器：PC 弹出系统选图框，自动转 PNG 写入 background.png 并热重载
 // 安卓没有可用文件对话框，回退为打开/复制背景图目录路径
 public final class BcdBackgroundPicker {
     private BcdBackgroundPicker() {

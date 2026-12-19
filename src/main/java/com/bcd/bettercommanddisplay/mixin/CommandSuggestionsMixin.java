@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 // 原版建议列表与指令报错条都以 screen.height 为锚点画在屏幕底边：
-// 输入框被 BCD（或更好的聊天框类模组）上移后，这两处同步上移，继续贴着输入框上方。
+// 输入框被 BCD（或更好的聊天框类模组）上移后，这两处同步上移，继续贴着输入框上方
 // 全部使用可叠加的 @Inject / @ModifyArg，不用 @Redirect（独占注入，与其它模组重定向同一处会启动崩溃）
 @Mixin(CommandSuggestions.class)
 public abstract class CommandSuggestionsMixin {
@@ -36,7 +36,7 @@ public abstract class CommandSuggestionsMixin {
     @Unique
     private boolean bcd$usageLifted;
 
-    // 建议列表展开前，把客户端注册表里的隐藏实体（player / marker / 浮标等）并进结果。
+    // 建议列表展开前，把客户端注册表里的隐藏实体（player / marker / 浮标等）并进结果
     // 必须在结果已经完成后做：原版的 updateUsageInfo 依赖 pendingSuggestions 的完成状态
     // 来决定是否调 showSuggestions，提前包一层 Future 会让那一步判断失败、列表整块不显示
     @Inject(method = "showSuggestions", at = @At("HEAD"))
@@ -52,7 +52,7 @@ public abstract class CommandSuggestionsMixin {
         }
     }
 
-    // 建议列表的锚点 y（showSuggestions 算出的 screen.height-12）跟随输入框上移；
+    // 建议列表的锚点 y（showSuggestions 算出的 screen.height-12）跟随输入框上移
     // 非聊天界面或输入框没被移动时（y 不等于该锚点）原样返回
     @ModifyArg(method = "showSuggestions", index = 2, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/gui/components/CommandSuggestions$SuggestionsList;<init>(Lnet/minecraft/client/gui/components/CommandSuggestions;IIILjava/util/List;Z)V"))
@@ -91,7 +91,7 @@ public abstract class CommandSuggestionsMixin {
         }
     }
 
-    // 加宽后可能越出屏幕右缘，此时把列表整体左移（保持贴齐屏边 2px）。
+    // 加宽后可能越出屏幕右缘，此时把列表整体左移（保持贴齐屏边 2px）
     // 只有释义确实加宽时才处理，并且右缘必须按"加宽后的列表宽度"算：
     // 用输入框宽度当列表宽度会把任何列表都判成超宽，整列被强行顶到屏幕最左侧
     @ModifyArg(method = "showSuggestions", index = 1, at = @At(value = "INVOKE",

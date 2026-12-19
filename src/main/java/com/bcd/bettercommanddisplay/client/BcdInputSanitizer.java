@@ -47,7 +47,7 @@ public final class BcdInputSanitizer {
         return out;
     }
 
-    // 多行文本（聊天记录复制）清洗：保留换行，剔除零宽字符与控制符。
+    // 多行文本（聊天记录复制）清洗：保留换行，剔除零宽字符与控制符
     // 聊天内容来自服务端（不可信），不能把不可见字符原样带进系统剪贴板
     public static String cleanMultiline(String raw) {
         if (raw == null || raw.isEmpty()) {

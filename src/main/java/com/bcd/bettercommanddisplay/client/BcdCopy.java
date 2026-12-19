@@ -7,7 +7,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 
-// 统一点击复制：清洗不可见字符、剥离分享星号、写剪贴板，并给出音效 + 右上角 Toast。
+// 统一点击复制：清洗不可见字符、剥离分享星号、写剪贴板，并给出音效 + 右上角 Toast
 // PC 左键与安卓触屏都走这一条路径，不依赖右键
 public final class BcdCopy {
     private BcdCopy() {

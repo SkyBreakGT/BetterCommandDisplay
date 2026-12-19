@@ -14,7 +14,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 
 // 开放 API：供其它模组查询词库、注册运行时词条、监听词库重载，
-// 以及接入发送前过滤、事件总线、文本清洗与聊天右键菜单。
+// 以及接入发送前过滤、事件总线、文本清洗与聊天右键菜单
 // 注册的词条保存在内存中（不落盘），词库重载后仍然生效；同名 key 文件词条优先
 public final class BcdApi {
     public record Entry(String key, String value, String type) {
@@ -59,7 +59,7 @@ public final class BcdApi {
 
     // ── 词库 ──
 
-    // 当前词库全部词条（快照拷贝，随词库重载原子替换）。
+    // 当前词库全部词条（快照拷贝，随词库重载原子替换）
     // 限流：第三方模组高频调用会把整张词库拷一遍，CPU/内存双杀；超限返回空列表，
     // 调用方应缓存结果或改用 lookup 单条查询
     public static List<Entry> snapshot() {
@@ -73,7 +73,7 @@ public final class BcdApi {
         return out;
     }
 
-    // 按 key 精确反查（大小写不敏感），无命中返回 empty。
+    // 按 key 精确反查（大小写不敏感），无命中返回 empty
     // 限流：虽然是 O(1)，但逐帧调用仍浪费 CPU；超限返回 empty
     public static Optional<Entry> lookup(String key) {
         if (key == null) {
@@ -121,7 +121,7 @@ public final class BcdApi {
 
     // ── 翻译服务 ──
 
-    // 注册翻译提供者：主模组的聊天翻译模式会优先使用第一个 available() 的实现。
+    // 注册翻译提供者：主模组的聊天翻译模式会优先使用第一个 available() 的实现
     // 扩展包（本地模型 / 在线 API / 代理）在客户端初始化时调用一次即可
     public static void addTranslateProvider(BcdTranslateProvider provider) {
         if (provider != null && !TRANSLATE_PROVIDERS.contains(provider)) {
@@ -243,8 +243,8 @@ public final class BcdApi {
         PARAM_PROVIDERS.remove(provider);
     }
 
-    // 内部调用：查询所有已注册的参数提供者，合并去重后返回。
-    // 限流 + 单个 provider 异常隔离，第三方崩了不影响主模组补全。
+    // 内部调用：查询所有已注册的参数提供者，合并去重后返回
+    // 限流 + 单个 provider 异常隔离，第三方崩了不影响主模组补全
     public static java.util.List<String> queryParameterProviders(String commandPath, String currentArg) {
         if (!addonsEnabled()) {
             return List.of();
@@ -403,7 +403,7 @@ public final class BcdApi {
         return provider.getClass().getName();
     }
 
-    // 懒加载：首次访问时通过 ServiceLoader 发现第三方模组注册的拓展包实现。
+    // 懒加载：首次访问时通过 ServiceLoader 发现第三方模组注册的拓展包实现
     // Forge 的模组类加载器不一定聚合各 jar 里的 META-INF/services，
     // 因此 ServiceLoader 失败不视为错误，直接用空列表继续
     private static void loadAddonProviders() {
@@ -454,7 +454,7 @@ public final class BcdApi {
         }
     }
 
-    // 首次访问时发现实现：先 ServiceLoader，再按约定类名直连。
+    // 首次访问时发现实现：先 ServiceLoader，再按约定类名直连
     // 都没找到时返回 null，调用方退回纯关键词检索
     public static BcdEmbeddingProvider embeddingProvider() {
         if (!addonsEnabled()) {
@@ -485,7 +485,7 @@ public final class BcdApi {
         return embeddingProvider;
     }
 
-    // 语料检索（v7.0 §3.1）：返回命中的原文分块，供扩展包拼进 LLM 上下文或自行展示。
+    // 语料检索（v7.0 §3.1）：返回命中的原文分块，供扩展包拼进 LLM 上下文或自行展示
     // 索引未就绪时返回空列表，调用方无需判断状态
     public static List<com.bcd.bettercommanddisplay.corpus.BcdCorpusChunk> searchCorpus(String query, int limit) {        try {
             List<com.bcd.bettercommanddisplay.corpus.BcdCorpusIndex.Hit> hits =
@@ -538,7 +538,7 @@ public final class BcdApi {
 
     // ── 可选语义扩展（LLM / 向量模型） ──
 
-    // 扩展包通过 META-INF/services/com.bcd.bettercommanddisplay.api.BcdSemanticProvider 注册；
+    // 扩展包通过 META-INF/services/com.bcd.bettercommanddisplay.api.BcdSemanticProvider 注册
     // 主分支不带模型，没有扩展时这里永远返回 null，不产生任何额外开销
     public static BcdSemanticProvider semanticProvider() {
         if (!addonsEnabled()) {

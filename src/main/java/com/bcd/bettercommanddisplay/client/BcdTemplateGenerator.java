@@ -50,7 +50,7 @@ public final class BcdTemplateGenerator {
         return done;
     }
 
-    // 分级重制模板（设置界面手动触发）：0=升级合并（保留释义） 1=重建原版词库 2=重建全部（含服务器快照）。
+    // 分级重制模板（设置界面手动触发）：0=升级合并（保留释义） 1=重建原版词库 2=重建全部（含服务器快照）
     // 需在世界中执行（模板来自实时指令树）；重制后自动重载词库
     public static synchronized void regenerate(int level) {
         Minecraft mc = Minecraft.getInstance();
@@ -164,7 +164,7 @@ public final class BcdTemplateGenerator {
                     if (ok) {
                         done = true;
                     } else {
-                        // 失败不能置 done，否则一次异常就永久关掉自动生成；
+                        // 失败不能置 done，否则一次异常就永久关掉自动生成
                         // 重置计时让它按正常退避时间再试一次
                         joinedAt = System.currentTimeMillis();
                     }
@@ -183,7 +183,7 @@ public final class BcdTemplateGenerator {
         boolean changed = false;
 
         Path vanilla = dir.resolve("vanilla.json");
-        // 一个模组一个词库文件：原版指令模板与内容词条（选择器/物品/实体/药水/附魔）统一进 vanilla.json；
+        // 一个模组一个词库文件：原版指令模板与内容词条（选择器/物品/实体/药水/附魔）统一进 vanilla.json
         // 旧版拆成 vanilla.json + vanilla_extras.json 两个文件，检测到旧文件时迁移合并并删除
         // 运行时指令树里混着模组/服务器插件指令（如 /verity-admin）：原版词库只收原版根指令，
         // 其余一律分流到各自的词库文件，避免原版与插件混在一个文件里
@@ -204,7 +204,7 @@ public final class BcdTemplateGenerator {
         for (Map.Entry<String, LexiconEntry> e : oldExtras.entrySet()) {
             old.putIfAbsent(e.getKey(), e.getValue());
         }
-        // 旧版生成器曾把 ResourceKey[...] 整串当词条 key 写入：检测到就剔除垃圾条目并触发重写。
+        // 旧版生成器曾把 ResourceKey[...] 整串当词条 key 写入：检测到就剔除垃圾条目并触发重写
         // 注意 readExisting 的 key 已全部转小写，比较必须用小写前缀，否则永远漏检
         boolean hadGarbage = old.keySet().stream().anyMatch(k -> k.startsWith("resourcekey["));
         if (hadGarbage) {
@@ -250,7 +250,7 @@ public final class BcdTemplateGenerator {
             List<LexiconEntry> fresh = new ArrayList<>(literals);
             fresh.addAll(collectContentEntries(langSupplier.get()));
             List<LexiconEntry> merged = builtinZh(mergeOld(fresh, old, true));
-            // 内容与旧文件完全一致就不写盘：每次进世界都全量重写再整库重解析是固定浪费。
+            // 内容与旧文件完全一致就不写盘：每次进世界都全量重写再整库重解析是固定浪费
             // 垃圾词条/迁出非原版这两条必须强制重写：它们的条目是从文件里"删掉"的，
             // 只靠条目比对会判成"没变化"，旧文件里的残留就永远清不掉
             if (hadGarbage || !carried.isEmpty() || !unchanged(merged, old)) {
@@ -279,7 +279,7 @@ public final class BcdTemplateGenerator {
         }
 
         // 模组/服务器指令分流：根指令前缀匹配本地已装模组 id（一个模组一个文件），
-        // 未归类的进 server-<tag>.json（单机为 server-local.json）——原版词库保持纯净。
+        // 未归类的进 server-<tag>.json（单机为 server-local.json）——原版词库保持纯净
         // 后续步骤只读文件不读快照，reload 攒到最后统一做一次（每次 reload 都是全量解析）
         if (writeCommandLexicons(dir, tag, modCmds, carried, langSupplier)) {
             changed = true;
@@ -306,8 +306,8 @@ public final class BcdTemplateGenerator {
         return data.ip.replaceAll("[^a-zA-Z0-9.-]", "_").toLowerCase(Locale.ROOT);
     }
 
-    // 模组/服务器指令写入独立词库：一个模组一个文件，只有一两条的模组并入 rest 避免碎片文件；
-    // carried 是从旧 vanilla.json 迁出的条目（已带释义），同 key 覆盖新模板的空释义；
+    // 模组/服务器指令写入独立词库：一个模组一个文件，只有一两条的模组并入 rest 避免碎片文件
+    // carried 是从旧 vanilla.json 迁出的条目（已带释义），同 key 覆盖新模板的空释义
     // langSupplier 与调用方共享语言反查索引，只在新建文件需要翻译时才真正扫模组 jar
     private static boolean writeCommandLexicons(Path dir, String tag,
                                                 List<LexiconEntry> fresh,
@@ -411,7 +411,7 @@ public final class BcdTemplateGenerator {
                 rest = fillTranslations(rest, lang);
             }
             List<LexiconEntry> glossed = composeModGloss(rest);
-            // rest 组的根指令（如 /mfrc /v）同样用匹配到的模组显示名兜底；
+            // rest 组的根指令（如 /mfrc /v）同样用匹配到的模组显示名兜底
             // 匹配不到模组的（纯插件/自定义指令）才留空待填
             List<LexiconEntry> filled = new ArrayList<>(glossed.size());
             for (LexiconEntry e : glossed) {
@@ -451,7 +451,7 @@ public final class BcdTemplateGenerator {
         return changed;
     }
 
-    // 模板条目与旧文件是否完全一致：一致就不重写文件、也不触发整库重载。
+    // 模板条目与旧文件是否完全一致：一致就不重写文件、也不触发整库重载
     // 之前每次进世界都把 8 个 server 词库全量重写 + 全量解析（实测 40~70ms），
     // 这是进世界几秒内 CPU 抬头的固定来源
     private static boolean unchanged(List<LexiconEntry> merged, Map<String, LexiconEntry> old) {
@@ -489,7 +489,7 @@ public final class BcdTemplateGenerator {
         return entries;
     }
 
-    // 原版根指令集合：内置释义表全部指令路径的首段 + 词段表全部词段。
+    // 原版根指令集合：内置释义表全部指令路径的首段 + 词段表全部词段
     // 服务器快照与原版词库按此划分归属——原版指令归 vanilla.json，其余才进服务器快照
     private static volatile Set<String> vanillaRootsCache = null;
 
@@ -507,7 +507,7 @@ public final class BcdTemplateGenerator {
         return roots;
     }
 
-    // 旧版服务器快照里混着原版指令：剔除（原版词库已有同款模板与内置释义），条目有变化才重写。
+    // 旧版服务器快照里混着原版指令：剔除（原版词库已有同款模板与内置释义），条目有变化才重写
     // 返回是否有改动：reload 由调用方在最后统一做，避免一次生成解析两遍全部词库
     private static boolean migrateVanillaFromSnapshot(Path serverFile, String tag, Minecraft mc) {
         try {
@@ -663,7 +663,7 @@ public final class BcdTemplateGenerator {
         return old;
     }
 
-    // 合并新旧模板：旧文件已填释义/备注/NBT 结构的条目原样保留，其余用新模板条目；
+    // 合并新旧模板：旧文件已填释义/备注/NBT 结构的条目原样保留，其余用新模板条目
     // 用户自行添加的条目（不在新模板里）也原样保留，模板升级不丢手工内容
     private static List<LexiconEntry> mergeOld(List<LexiconEntry> fresh, Map<String, LexiconEntry> old) {
         return mergeOld(fresh, old, false);
@@ -744,7 +744,7 @@ public final class BcdTemplateGenerator {
         zhModWords = modWords;
     }
 
-    // 模组/插件指令释义兜底：路径段能查到的部分拼成"调试·玩家"，查不到的段（通常是模组指令根名）跳过；
+    // 模组/插件指令释义兜底：路径段能查到的部分拼成"调试·玩家"，查不到的段（通常是模组指令根名）跳过
     // 一段都查不到就保持留空待填。只用于 server-*.json，不参与原版词库
     private static List<LexiconEntry> composeModGloss(List<LexiconEntry> list) {
         loadZhTable();

@@ -12,12 +12,12 @@ import net.minecraftforge.client.event.RegisterClientCommandsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-// 客户端指令（v7.0 §4.3 热重载）：/bcd reload all 热重载词库与离线包，无需重启客户端。
-// 注册在客户端指令分发器上，多人服务器里也能直接用，不会向服务端发送任何包。
-// 配置项由 Forge 自己的 ModConfig 热重载负责，这里只触发词库侧。
+// 客户端指令（v7.0 §4.3 热重载）：/bcd reload all 热重载词库与离线包，无需重启客户端
+// 注册在客户端指令分发器上，多人服务器里也能直接用，不会向服务端发送任何包
+// 配置项由 Forge 自己的 ModConfig 热重载负责，这里只触发词库侧
 //
 // 所有读盘/装配都放到 BcdExecutors.io() 单线程池：词库解析可能读几十 MB 文件，
-// 在指令回调里同步执行会直接卡渲染线程。
+// 在指令回调里同步执行会直接卡渲染线程
 @Mod.EventBusSubscriber(modid = BetterCommandDisplay.MOD_ID,
         bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public final class BcdClientCommands {

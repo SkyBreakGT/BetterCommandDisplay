@@ -73,7 +73,7 @@ public final class BcdMacroExecutor {
         return false;
     }
 
-    // 执行宏：按 ||| 分段顺序发送，#wait 延时，#if/#else/#endif 条件分支。
+    // 执行宏：按 ||| 分段顺序发送，#wait 延时，#if/#else/#endif 条件分支
     // 延时用异步调度实现，不占用渲染线程；期间退出世界/重进服务器会中止后续段
     public static void execute(String cmd) {
         Minecraft mc = Minecraft.getInstance();

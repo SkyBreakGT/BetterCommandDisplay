@@ -15,8 +15,8 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
-// 可选语义扩展的桥接：只在本地检索完全没有结果时调用扩展包。
-// 主分支不带任何模型依赖，没装扩展时这里第一行就返回，零开销。
+// 可选语义扩展的桥接：只在本地检索完全没有结果时调用扩展包
+// 主分支不带任何模型依赖，没装扩展时这里第一行就返回，零开销
 //
 // 性能红线（架构设计 v4.0 第六部分）：
 //   1. 300ms 防抖：输入停顿 300ms 后才触发后台推理，逐键输入不触发模型

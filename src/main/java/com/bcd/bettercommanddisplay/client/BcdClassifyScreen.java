@@ -69,7 +69,7 @@ public class BcdClassifyScreen extends Screen {
         if (f == null) {
             return false;
         }
-        Path src = LexiconManager.sourceFileOf(f.modId());
+        Path src = LexiconManager.sourceFileOf(f.modId(), f.style());
         return src != null && Files.exists(src);
     }
 
@@ -83,7 +83,7 @@ public class BcdClassifyScreen extends Screen {
         if (src == null) {
             throw new java.io.IOException("找不到所属词库");
         }
-        Path srcFile = LexiconManager.sourceFileOf(src.modId());
+        Path srcFile = LexiconManager.sourceFileOf(src.modId(), src.style());
         if (srcFile == null || !Files.exists(srcFile)) {
             throw new java.io.IOException("词库文件不存在，无法写回");
         }

@@ -5,8 +5,8 @@ import com.bcd.bettercommanddisplay.config.BcdConfig;
 import net.minecraftforge.fml.ModList;
 
 // 第三方模组兼容检测：集中探测渲染管线替换、聊天/UI 改版、内存优化类模组，
-// 给渲染与输入逻辑提供「是否该退回保守模式」的判据。
-// 探测结果在首次访问时计算并缓存，运行期不再变（模组加载后不会动态增减）。
+// 给渲染与输入逻辑提供「是否该退回保守模式」的判据
+// 探测结果在首次访问时计算并缓存，运行期不再变（模组加载后不会动态增减）
 public final class BcdCompat {
     private BcdCompat() {
     }
@@ -40,7 +40,7 @@ public final class BcdCompat {
     public static volatile Boolean ferritecore;  // 铁氧体磁芯
 
     // —— 字体引擎类 ——
-    // Modern UI 会整体接管文字渲染（矢量/平滑字体），是最省事的中文观感方案；
+    // Modern UI 会整体接管文字渲染（矢量/平滑字体），是最省事的中文观感方案
     // 它接管后 BCD 不该再自己造 Font，否则会绕过它的平滑处理
     public static volatile Boolean modernui;
 

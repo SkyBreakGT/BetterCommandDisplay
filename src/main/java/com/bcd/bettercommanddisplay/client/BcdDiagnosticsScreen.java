@@ -5,8 +5,8 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-// 开发者诊断页：实时展示 BcdMetrics 采集的性能指标，便于定位卡顿/内存问题。
-// 数据每帧重算（BcdMetrics.snapshot() 开销极小），无需刷新按钮。
+// 开发者诊断页：实时展示 BcdMetrics 采集的性能指标，便于定位卡顿/内存问题
+// 数据每帧重算（BcdMetrics.snapshot() 开销极小），无需刷新按钮
 public class BcdDiagnosticsScreen extends Screen {
     private final Screen parent;
 
