@@ -13,12 +13,8 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
 
-// OpenAI 兼容适配器：覆盖 OpenAI、DeepSeek、Ollama（/v1 兼容层）、以及各类自建网关。
-// 这些服务共用 /chat/completions 请求体与 choices[0].message.content 响应结构，
-// 差异只在 baseUrl、模型名与鉴权 key。
 public final class OpenAiCompatibleProvider implements ChatProvider {
 
-    // 共享连接池：每个节点各建一个 HttpClient 会白占连接与线程
     private static final HttpClient SHARED = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(10))
             .followRedirects(HttpClient.Redirect.NORMAL)
@@ -66,7 +62,6 @@ public final class OpenAiCompatibleProvider implements ChatProvider {
                 .timeout(Duration.ofMillis(options.timeoutMs()))
                 .header("Content-Type", "application/json; charset=utf-8")
                 .POST(HttpRequest.BodyPublishers.ofString(body.toString(), StandardCharsets.UTF_8));
-        // 本地 Ollama 不需要 key：留空时不发 Authorization，避免某些网关把空 Bearer 判为非法
         if (!apiKey.isEmpty()) {
             rb.header("Authorization", "Bearer " + apiKey);
         }

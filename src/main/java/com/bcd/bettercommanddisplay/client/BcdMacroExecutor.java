@@ -28,13 +28,9 @@ import java.util.regex.Pattern;
 public final class BcdMacroExecutor {
     public static final String MACROS_ID = "macros";
 
-    // 单次等待上限：再长就该拆成多个宏，避免一次按键挂着几十秒还在发指令
     private static final int MAX_WAIT_MS = 60000;
-    // 宏变量（#set 写入）：会话内有效，$home 这类占位在发送前替换
     private static final Map<String, String> VARS = new HashMap<>();
-    // 循环总步数上限：防止写错循环次数把游戏刷死
     private static final int MAX_LOOP_STEPS = 5000;
-    // 运行代号：stopAll() 自增使所有在跑的宏失效，实现中途停止
     private static final java.util.concurrent.atomic.AtomicLong GEN = new java.util.concurrent.atomic.AtomicLong();
     private static final Pattern NUM_COND = Pattern.compile(
             "^(health|hp|food|xp|level|air|oxygen)\\s*(>=|<=|>|<|==)\\s*(\\d+(?:\\.\\d+)?)$");
@@ -44,7 +40,6 @@ public final class BcdMacroExecutor {
     private BcdMacroExecutor() {
     }
 
-    // 离开世界时清空 #set 变量：$home 这类坐标与世界绑定，带到下个世界会把人传错地方
     public static void clearVars() {
         VARS.clear();
     }
@@ -54,7 +49,6 @@ public final class BcdMacroExecutor {
     }
 
     public static boolean executeByKey(String key) {
-        // 宏条目按 type=macro 匹配，type 缺省时接受 cmd(detail) 非空的 # 条目
         for (LexiconEntry e : LexiconManager.snapshot()) {
             if (e.key().equalsIgnoreCase(key) && "macro".equals(e.type()) && !e.detail().isEmpty()) {
                 BetterCommandDisplay.LOGGER.info("[BCD] 执行宏 {}（{} 段）", key, commandCount(e.detail()));
@@ -73,8 +67,6 @@ public final class BcdMacroExecutor {
         return false;
     }
 
-    // 执行宏：按 ||| 分段顺序发送，#wait 延时，#if/#else/#endif 条件分支
-    // 延时用异步调度实现，不占用渲染线程；期间退出世界/重进服务器会中止后续段
     public static void execute(String cmd) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || cmd == null || cmd.isBlank()) {
@@ -90,7 +82,6 @@ public final class BcdMacroExecutor {
         if (parts.isEmpty()) {
             return;
         }
-        // 预扫描 #loop/#endloop 配对：运行时据此跳转，支持嵌套
         Map<Integer, Integer> loopEnds = new HashMap<>();
         Map<Integer, Integer> loopStarts = new HashMap<>();
         ArrayDeque<Integer> openLoops = new ArrayDeque<>();
@@ -111,14 +102,12 @@ public final class BcdMacroExecutor {
 
     private static final class Run {
         final Minecraft mc;
-        // 记录开始执行时的玩家实例：换世界/重登后旧宏不再继续发送
         final Entity player;
         final List<String> parts;
         final ArrayDeque<boolean[]> frames = new ArrayDeque<>();
         final ArrayDeque<int[]> loops = new ArrayDeque<>();
         final Map<Integer, Integer> loopEnds;
         final Map<Integer, Integer> loopStarts;
-        // 本运行的代号：与 GEN 不一致说明已被 stopAll 中止
         final long gen;
         int index;
         boolean active = true;
@@ -135,7 +124,6 @@ public final class BcdMacroExecutor {
         }
     }
 
-    // 中止所有正在执行的宏（含等待中的延时段）；不影响后续新启动的宏
     public static void stopAll() {
         GEN.incrementAndGet();
         BetterCommandDisplay.LOGGER.info("[BCD] 已停止所有正在执行的宏");
@@ -143,14 +131,12 @@ public final class BcdMacroExecutor {
 
     private static void step(Run r) {
         while (r.index < r.parts.size()) {
-            // 被 stopAll() 中止：立即退出，不再发送后续段
             if (r.gen != GEN.get()) {
                 return;
             }
             String raw = r.parts.get(r.index++).trim();
             String low = raw.toLowerCase(Locale.ROOT);
 
-            // 循环：先按预扫描的配对跳转；未激活或次数 <=0 时整段跳过
             if (low.startsWith("#loop:")) {
                 int startIndex = r.index - 1;
                 int end = r.loopEnds.getOrDefault(startIndex, r.parts.size() - 1);
@@ -214,7 +200,6 @@ public final class BcdMacroExecutor {
                     if (!alive(r)) {
                         return;
                     }
-                    // delayedExecutor 在通用线程池里等，到点再回客户端线程继续发下一条
                     CompletableFuture.delayedExecutor(ms, TimeUnit.MILLISECONDS)
                             .execute(() -> r.mc.execute(() -> step(r)));
                     return;
@@ -224,12 +209,10 @@ public final class BcdMacroExecutor {
             if (!r.active) {
                 continue;
             }
-            // 坐标/变量：#set: home ~ ~1 ~ 记录当前位置，后续 $home 替换成绝对坐标
             if (low.startsWith("#set:")) {
                 setVar(r, raw.substring(5).trim());
                 continue;
             }
-            // #chat: 文本 —— 把后面的内容当作普通聊天发出（宏录制普通聊天时用）
             if (low.startsWith("#chat:")) {
                 if (!r.active) {
                     continue;
@@ -256,7 +239,6 @@ public final class BcdMacroExecutor {
         }
     }
 
-    // 循环次数：只接受正整数，上限 1000（总步数另有 5000 上限兜底）
     private static int parseLoopCount(String raw) {
         int sep = raw.indexOf(':');
         if (sep < 0 || sep + 1 >= raw.length()) {
@@ -271,7 +253,6 @@ public final class BcdMacroExecutor {
         }
     }
 
-    // #set: name value / #set: name=value；值里支持 $其它变量，~ 坐标在设置时固化为绝对坐标
     private static void setVar(Run r, String rest) {
         if (rest.isEmpty()) {
             return;
@@ -286,7 +267,6 @@ public final class BcdMacroExecutor {
             }
         }
         int eq = rest.indexOf('=');
-        // 只有等号出现在第一个空白之前才当作分隔符，避免把值里的 NBT "a=1" 误拆成变量名
         if (eq > 0 && (sp < 0 || eq < sp)) {
             name = rest.substring(0, eq).trim();
             value = rest.substring(eq + 1).trim();
@@ -308,7 +288,6 @@ public final class BcdMacroExecutor {
         BetterCommandDisplay.LOGGER.info("[BCD] 宏变量 $%s = %s", name, BcdLog.masked(resolved));
     }
 
-    // 把 ~ ~1 ~ 这类相对坐标按设置时的玩家位置固化成绝对坐标；^ 局部坐标保持原文
     private static String resolveRelative(String value, Entity player) {
         String[] parts = value.trim().split("\\s+");
         double[] base = {player.getX(), player.getY(), player.getZ()};
@@ -347,7 +326,6 @@ public final class BcdMacroExecutor {
         return s.equals("-0") ? "0" : s;
     }
 
-    // $变量 替换：长变量名优先，避免 $home 被 $ho 抢先吃掉
     private static String applyVars(String raw) {
         if (raw == null || VARS.isEmpty() || !raw.contains("$")) {
             return raw;
@@ -371,7 +349,6 @@ public final class BcdMacroExecutor {
                 || low.startsWith("#sleep:") || low.startsWith("#sleep ");
     }
 
-    // 支持 1000 / 1000ms / 1s / 1.5s，统一换算成毫秒并限制在上限内
     private static int waitMillis(String raw) {
         int sep = raw.indexOf(':');
         if (sep < 0) {
@@ -400,7 +377,6 @@ public final class BcdMacroExecutor {
         }
     }
 
-    // 条件只做本地客户端判定，不查询服务端，也不需要任何权限
     private static boolean evalCondition(Minecraft mc, String expr) {
         Player p = mc.player;
         if (p == null || expr == null || expr.isBlank()) {
@@ -524,7 +500,6 @@ public final class BcdMacroExecutor {
         return ResourceLocation.tryParse(s);
     }
 
-    // 统计背包（含护甲与副手）里某个物品的总数量
     private static int countItem(Player p, Item item) {
         int total = 0;
         for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
@@ -552,14 +527,12 @@ public final class BcdMacroExecutor {
         return bind(name, content, "宏");
     }
 
-    // label 只影响词库列表里的展示（指令宏 / 按钮宏），执行路径完全相同
     public static boolean bind(String name, String content, String label) {
         if (name == null || name.isBlank() || content == null || content.isBlank()) {
             return false;
         }
         String key = name.trim().startsWith("#") ? name.trim() : "#" + name.trim();
         BetterCommandDisplay.LOGGER.info("[BCD] 绑定宏 {}：{}", key, BcdLog.masked(content.trim()));
-        // 快照是不可变 List，直接遍历即可；写盘与 reload 放后台线程，不阻塞渲染
         List<LexiconEntry> old = LexiconManager.files().get(MACROS_ID) != null
                 ? LexiconManager.files().get(MACROS_ID).entries() : List.of();
         List<LexiconEntry> entries = new ArrayList<>();
@@ -571,7 +544,6 @@ public final class BcdMacroExecutor {
         entries.add(new LexiconEntry(key, label == null || label.isBlank() ? "宏" : label,
                 "macro", List.of(), List.of(), content.trim()));
         entries.sort(java.util.Comparator.comparing(LexiconEntry::key));
-        // 写盘 + 重载放后台线程池，立即返回 true（写入失败只记日志，不影响 UI）
         BcdExecutors.runIo(() -> {
             try {
                 java.nio.file.Path dir = LexiconManager.lexiconDir();

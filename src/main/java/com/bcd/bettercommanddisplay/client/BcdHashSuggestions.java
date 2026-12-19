@@ -13,9 +13,6 @@ import net.minecraft.network.chat.Component;
 
 import java.util.List;
 
-// # 前缀（Baritone 等未注册指令）的自定义建议列表
-// 原版 CommandSuggestions 只对 / 生效，# 指令需要自己渲染
-// 设计目标：视觉上紧贴输入框，与原版建议列表风格一致，支持点击/TAB/方向键/滚轮
 public final class BcdHashSuggestions {
     private BcdHashSuggestions() {
     }
@@ -91,9 +88,6 @@ public final class BcdHashSuggestions {
         return accept(selected);
     }
 
-    // 从 ChatScreen 的真实输入框取坐标，不再硬编码 screen.height-32
-    // 输入框可能被其他模组/缩放改变位置，必须信 EditBox 本身
-    // 返回 [listX, listY, listW, listH]；拿不到输入框时退回屏幕底部居中
     private static int[] listBounds(ChatScreen screen) {
         EditBox input = null;
         try {
@@ -101,7 +95,6 @@ public final class BcdHashSuggestions {
                 input = a.bcd$input();
             }
         } catch (Throwable ignored) {
-            // 极端情况：Accessor 失效（热重载/换 jar），退回硬编码
         }
         int inputX, inputY, inputW;
         if (input != null) {
@@ -113,12 +106,10 @@ public final class BcdHashSuggestions {
             inputY = screen.height - 32;
             inputW = 360;
         }
-        // 内边距修正：X 轴 +4，宽度 -8（与原版建议列表一致）
         int listW = Math.max(60, Math.min(Math.max(200, inputW), screen.width - 4));
         int listX = Math.max(2, Math.min(inputX + 4, screen.width - listW - 2));
         int visible = Math.min(MAX_ROWS, items.size());
         int listH = visible * ROW_H + 4;
-        // 优先放输入框上方，放不下则翻转到下方，下方也放不下就贴屏幕顶
         int listY = inputY - listH - 2;
         if (listY < 2) {
             listY = inputY + 14;
@@ -141,7 +132,6 @@ public final class BcdHashSuggestions {
         int listX = b[0], listY = b[1], listW = b[2], listH = b[3];
         int visible = Math.min(MAX_ROWS, items.size());
 
-        // 背景：半透明黑 + 边框
         g.fill(listX, listY, listX + listW, listY + listH, 0xF0101010);
         g.fill(listX, listY, listX + 1, listY + listH, 0xFF555555);
         g.fill(listX + listW - 1, listY, listX + listW, listY + listH, 0xFF555555);
@@ -167,7 +157,6 @@ public final class BcdHashSuggestions {
             }
         }
 
-        // 滚动条
         if (items.size() > visible) {
             int barH = Math.max(8, (int) ((double) visible / items.size() * (listH - 4)));
             int barY = listY + 2 + (int) (scrollOffset / items.size() * (listH - 4));
@@ -175,7 +164,6 @@ public final class BcdHashSuggestions {
         }
     }
 
-    // 点击命中检测：返回选中的索引，未命中返回 -1
     public static int hitTest(ChatScreen screen, double mouseX, double mouseY) {
         if (items.isEmpty()) {
             return -1;

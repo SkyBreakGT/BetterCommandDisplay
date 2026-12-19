@@ -17,26 +17,17 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-// 搜索索引：Trie 前缀树 + 倒排索引 + 容量 50 的 LRU 结果缓存
-// 词库重载后在后台线程重建，索引没就绪时 BcdSmartSearch 仍走原来的全表打分，玩家无感
-// 这里只负责"缩候选"：先用 O(L) 查表拿到可能命中的那一小撮词条，再交给原打分函数排序
 final class BcdSearchIndex {
-    // LRU 容量：够覆盖一次连续输入的退格重算，再多只是白占内存
     private static final int LRU_CAP = 50;
-    // 单个查询最多取多少候选：防止单字查询把整张表都拖进打分
     private static final int MAX_CANDIDATES = 4000;
-    // 参与建索引的字符串长度上限：超长 NBT 释义片段对搜索没价值，还撑内存
     private static final int MAX_TEXT = 64;
 
     private static volatile Snapshot CURRENT;
     private static final AtomicBoolean BUILDING = new AtomicBoolean();
-    // 构建失败过的词库版本：同一个版本不再反复起线程，避免每次按键都白建一遍
     private static volatile int failedRev = -1;
 
     private BcdSearchIndex() {
     }
-
-    // ── 数据结构 ──
 
     private static final class Node {
         Map<Character, Node> next;
@@ -74,7 +65,6 @@ final class BcdSearchIndex {
         final String[] values;
         final Map<String, int[]> postings;
         final Node root;
-        // 访问顺序 LinkedHashMap 即 LRU：命中后移到队尾，超容量淘汰最旧
         final Map<String, List<LexiconEntry>> cache = new LinkedHashMap<>(64, 0.75f, true) {
             @Override
             protected boolean removeEldestEntry(Map.Entry<String, List<LexiconEntry>> eldest) {
@@ -93,9 +83,6 @@ final class BcdSearchIndex {
         }
     }
 
-    // ── 对外入口 ──
-
-    // 返回 null = 索引还没建好，调用方走全表打分兜底
     static List<LexiconEntry> rank(List<LexiconEntry> pool, String q, int limit) {
         Snapshot s = current();
         if (s == null) {
@@ -130,8 +117,6 @@ final class BcdSearchIndex {
         return frozen;
     }
 
-    // ── 检索：前缀树 + 倒排索引取候选 ──
-
     private static List<LexiconEntry> compute(Snapshot s, String q, int limit, Set<LexiconEntry> allowed) {
         List<BcdSmartSearch.Scored> hits = new ArrayList<>();
         Set<Integer> seen = new HashSet<>();
@@ -148,7 +133,6 @@ final class BcdSearchIndex {
                 hits.add(new BcdSmartSearch.Scored(e, score, doc));
             }
         }
-        // 候选为空时才做 contains 全表扫描（与文档约定一致：先查表，没有再扫）
         if (hits.isEmpty()) {
             for (int doc = 0; doc < s.entries.length; doc++) {
                 String key = s.keys[doc];
@@ -166,7 +150,6 @@ final class BcdSearchIndex {
                 }
             }
         }
-        // 仍然没有：检索词够长时用编辑距离兜底（拼错一两个字母也能搜到）
         if (hits.isEmpty() && q.length() > 2) {
             for (int doc = 0; doc < s.entries.length; doc++) {
                 int score = BcdSmartSearch.approxScore(s.keys[doc], q);
@@ -186,11 +169,8 @@ final class BcdSearchIndex {
     private static int[] candidates(Snapshot s, String q) {
         IntList out = new IntList();
         Set<Integer> seen = new HashSet<>();
-        // 1) 整串精确命中
         addPosting(s, q, out, seen);
-        // 2) Trie：输入前缀能直接拿到整棵子树的词条
         addTrie(s, q, out, seen);
-        // 3) 分词 / 同义词 / 拼音首字母 / 中文二字片段
         for (String token : q.split("\\s+")) {
             if (token.isEmpty()) {
                 continue;
@@ -251,9 +231,6 @@ final class BcdSearchIndex {
         }
     }
 
-    // ── 建索引 ──
-
-    // 索引没就绪时启动一次后台构建，本次仍返回 null 让调用方走全表打分
     private static Snapshot current() {
         int rev = LexiconManager.version();
         Snapshot s = CURRENT;
@@ -263,8 +240,6 @@ final class BcdSearchIndex {
         if (failedRev == rev) {
             return null;
         }
-        // 内存红线：词条太多或堆内存不足时，不建索引，一直走全表扫描兜底，
-        // 避免 Trie + 倒排索引把堆撑爆触发 Full GC
         List<LexiconEntry> snap = LexiconManager.snapshot();
         if (!com.bcd.bettercommanddisplay.client.BcdMemoryGuard.allowSearchIndex(snap.size())) {
             if (failedRev != rev) {
@@ -275,7 +250,6 @@ final class BcdSearchIndex {
             return null;
         }
         if (BUILDING.compareAndSet(false, true)) {
-            // 走统一计算线程池，不再自己 new Thread
             com.bcd.bettercommanddisplay.client.BcdExecutors.runCompute(() -> {
                 try {
                     CURRENT = build(rev, snap);
@@ -329,7 +303,6 @@ final class BcdSearchIndex {
                 n.next = new HashMap<>(4);
             }
             n = n.next.computeIfAbsent(key.charAt(i), c -> new Node());
-            // 沿途每个节点都记下该词条：走到任意前缀即可直接拿出整棵子树
             if (n.docs == null) {
                 n.docs = new IntList();
             }
@@ -337,7 +310,6 @@ final class BcdSearchIndex {
         }
     }
 
-    // 倒排：整串 + 拉丁词 + 单个中文字 + 相邻二字片段，覆盖前缀/整词/拼音转中文/长句拆词
     private static void indexText(Map<String, IntList> map, String text, int doc) {
         if (text.isEmpty()) {
             return;
@@ -371,7 +343,6 @@ final class BcdSearchIndex {
 
     private static void add(Map<String, IntList> map, String token, int doc) {
         IntList list = map.computeIfAbsent(token, k -> new IntList());
-        // 同一词条在同一 token 下只记一次
         if (list.size() == 0 || list.last() != doc) {
             list.add(doc);
         }
@@ -385,7 +356,6 @@ final class BcdSearchIndex {
         return c >= 0x4E00 && c <= 0x9FFF;
     }
 
-    // 调用方传进来的 pool 是否就是整份快照：是的话省掉身份集合，直接按 doc 取词条
     private static boolean sameAsSnapshot(Snapshot s, List<LexiconEntry> pool) {
         if (pool.size() != s.entries.length) {
             return false;

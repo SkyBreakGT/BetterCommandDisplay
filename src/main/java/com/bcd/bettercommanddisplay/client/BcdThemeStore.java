@@ -15,8 +15,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.stream.Stream;
 
-// 主题目录：bcd-pack 的 themes/*.json 装配到 config/bettercommanddisplay/themes/，
-// 字段与 BCD-UI- 分享码一致，文件常驻，可随整合包分发
 public final class BcdThemeStore {
 
     public record NamedTheme(String name, String file, BcdThemeShare.UiTheme theme, boolean builtin) {
@@ -52,12 +50,10 @@ public final class BcdThemeStore {
     private BcdThemeStore() {
     }
 
-    // 与 BcdPackLoader 的装配目标目录必须一致
     public static Path themeDir() {
         return FMLPaths.CONFIGDIR.get().resolve("bettercommanddisplay").resolve("themes");
     }
 
-    // 内置主题 + 主题目录里的文件，内置排前面
     public static List<NamedTheme> all() {
         List<NamedTheme> out = new ArrayList<>(BUILTIN);
         out.addAll(list());
@@ -68,7 +64,6 @@ public final class BcdThemeStore {
         return BUILTIN.get(0);
     }
 
-    // 坏文件跳过而非整批失败，避免手改错的 json 让全部主题消失
     public static List<NamedTheme> list() {
         List<NamedTheme> out = new ArrayList<>();
         Path dir = themeDir();
@@ -106,7 +101,6 @@ public final class BcdThemeStore {
         return out;
     }
 
-    // 透明度越界时夹紧，不拒绝整个主题
     public static boolean apply(BcdThemeShare.UiTheme t) {
         if (!valid(t)) {
             return false;
@@ -127,7 +121,6 @@ public final class BcdThemeStore {
         return true;
     }
 
-    // 内置主题不覆盖玩家的背景图开关，主题包仍按文件里的 backgroundImage 执行
     public static boolean apply(NamedTheme nt) {
         if (!nt.builtin()) {
             return apply(nt.theme());
@@ -141,7 +134,6 @@ public final class BcdThemeStore {
         return apply(t);
     }
 
-    // 把当前配置存成主题文件，重名自动加序号，返回落盘路径（失败返回 null）
     public static Path saveCurrent(String rawName) {
         String name = rawName == null ? "" : rawName.trim();
         if (name.isEmpty()) {
@@ -189,7 +181,6 @@ public final class BcdThemeStore {
                 && eq(hex(t.bgColor2()) ? t.bgColor2() : DEFAULT_BG2, cur2 == null ? "" : cur2);
     }
 
-    // 配置界面与主题选择页共用的背景绘制：图 → 渐变/纯色遮罩
     public static void paintScreenBackground(GuiGraphics g, int width, int height) {
         if (BcdConfig.CONFIG_BG_IMAGE.get()) {
             var tex = BcdBackground.forceTexture();

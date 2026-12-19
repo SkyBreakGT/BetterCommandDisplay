@@ -12,12 +12,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-// 宏的统一存取层：把「指令宏 / 按钮宏」都表示成有序步骤（每条指令带自己的前置延时），
-// 序列化时转换成执行器认识的 "#wait: N ||| /cmd" 格式，因此旧的宏文件与录制结果直接兼容
-// 磁盘写入仍复用 macros.json（词库文件），不引入第二套存储
 public final class BcdMacroStore {
 
-    // 单步：delayMs 表示"执行这条指令前等待多久"，第一条通常为 0
     public record Step(String command, int delayMs) {
     }
 
@@ -41,7 +37,6 @@ public final class BcdMacroStore {
     private BcdMacroStore() {
     }
 
-    // 当前保存的全部宏（按名称排序）。只读快照，界面可安全遍历
     public static List<Macro> list() {
         List<Macro> out = new ArrayList<>();
         try {
@@ -84,13 +79,10 @@ public final class BcdMacroStore {
         return new Macro(e.key(), button, steps);
     }
 
-    // 保存（同名覆盖）。按钮宏与指令宏只差 value 标签，执行路径完全一致
     public static boolean save(String name, boolean button, List<Step> steps) {
         return save(name, button, steps, null);
     }
 
-    // replaceName 非空时在同一个文件写入里删掉旧条目（重命名式保存），
-    // 避免"先存新名再删旧名"两次异步写盘之间出现空档
     public static boolean save(String name, boolean button, List<Step> steps, String replaceName) {
         if (name == null || name.isBlank() || steps == null || steps.isEmpty()) {
             return false;
@@ -104,7 +96,6 @@ public final class BcdMacroStore {
         if (replaceName != null && !replaceName.isBlank()) {
             replaceKey = replaceName.trim().startsWith("#") ? replaceName.trim() : "#" + replaceName.trim();
         }
-        // 重命名到已存在的其它宏会静默覆盖目标宏，这里直接拒绝，避免误删
         if (replaceKey != null && !replaceKey.equalsIgnoreCase(key) && hasKey(key)) {
             return false;
         }
@@ -124,8 +115,6 @@ public final class BcdMacroStore {
         return true;
     }
 
-    // 把步骤序列化成执行器认识的 "#wait: N ||| /cmd" 字符串；斜杠只在非 # 指令上补齐，
-    // 以 # 开头的内容（#wait/#set/#chat 等控制步）原样保留
     public static String toContent(List<Step> steps) {
         StringBuilder sb = new StringBuilder();
         int added = 0;
@@ -140,7 +129,6 @@ public final class BcdMacroStore {
                     sb.append("#wait: ").append(delay).append(" ||| ");
                 }
             }
-            // 指令统一补 /：执行器按前缀区分指令与聊天，宏编辑框允许玩家省略斜杠
             String cmd = step.command().trim();
             if (!cmd.startsWith("/") && !cmd.startsWith("#")) {
                 cmd = "/" + cmd;
@@ -173,7 +161,6 @@ public final class BcdMacroStore {
         return true;
     }
 
-    // 重命名：内容与类型原样保留，只换 key
     public static boolean rename(String oldName, String newName) {
         if (oldName == null || newName == null || newName.isBlank()) {
             return false;
@@ -183,7 +170,6 @@ public final class BcdMacroStore {
         if (oldKey.equalsIgnoreCase(newKey)) {
             return true;
         }
-        // 目标名已被其它宏占用：拒绝，避免两个宏共用同一个 key
         if (hasKey(newKey)) {
             return false;
         }
@@ -209,7 +195,6 @@ public final class BcdMacroStore {
         return file == null ? new ArrayList<>() : new ArrayList<>(file.entries());
     }
 
-    // 判断某个宏 key（含 # 前缀）是否已存在；供录制保存前做同名防覆盖
     public static boolean hasKey(String key) {
         if (key == null || key.isBlank()) {
             return false;
@@ -222,7 +207,6 @@ public final class BcdMacroStore {
         return false;
     }
 
-    // 与 BcdMacroExecutor.bind 相同的落盘方式：临时文件 + 原子替换 + 后台重载
     private static void write(List<LexiconEntry> entries) {
         entries.sort(java.util.Comparator.comparing(LexiconEntry::key));
         BcdExecutors.runIo(() -> {
@@ -240,7 +224,6 @@ public final class BcdMacroStore {
         });
     }
 
-    // 名称去掉前缀 # 后展示
     public static String displayName(String key) {
         if (key == null || key.isBlank()) {
             return "";

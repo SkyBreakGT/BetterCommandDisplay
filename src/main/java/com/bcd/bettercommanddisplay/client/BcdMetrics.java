@@ -6,28 +6,22 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 
-// 轻量性能指标采集：词库加载耗时、搜索耗时、GC、内存、线程池
-// 全部用原子计数，无锁，采集开销纳秒级，不影响游戏帧
 public final class BcdMetrics {
     private BcdMetrics() {
     }
 
-    // 词库加载
     private static final AtomicLong lexiconLoadCount = new AtomicLong();
     private static final AtomicLong lexiconLoadTotalMs = new AtomicLong();
     private static final AtomicLong lexiconLoadLastMs = new AtomicLong();
     private static volatile int lexiconEntryCount = 0;
 
-    // 搜索耗时（毫秒 * 1_000_000 存纳秒，再换算）
     private static final AtomicLong searchCount = new AtomicLong();
     private static final AtomicLong searchTotalNs = new AtomicLong();
     private static final AtomicLong searchMaxNs = new AtomicLong();
-    // 简单滑动窗口：最近 100 次搜索耗时，算 p95
     private static final long[] searchWindow = new long[100];
     private static final AtomicLong searchWindowIdx = new AtomicLong();
     private static final Object WINDOW_LOCK = new Object();
 
-    // 自定义建议列表（# 指令）命中
     private static final AtomicLong hashSuggestHits = new AtomicLong();
 
     public static void recordLexiconLoad(long ms, int entries) {
@@ -80,7 +74,6 @@ public final class BcdMetrics {
         s.searchP95Us = p95SearchUs();
         s.hashSuggestHits = hashSuggestHits.get();
 
-        // GC
         long gcCount = 0, gcTime = 0;
         for (GarbageCollectorMXBean b : ManagementFactory.getGarbageCollectorMXBeans()) {
             gcCount += b.getCollectionCount();
@@ -89,13 +82,10 @@ public final class BcdMetrics {
         s.gcCount = gcCount;
         s.gcTimeMs = gcTime;
 
-        // 内存
         Runtime rt = Runtime.getRuntime();
         s.usedMemMb = (rt.totalMemory() - rt.freeMemory()) / (1024 * 1024);
         s.maxMemMb = rt.maxMemory() / (1024 * 1024);
 
-        // 线程：只数 BCD 前缀的线程。用 ThreadGroup.enumerate 比 getAllStackTraces 便宜
-        // （后者会抓所有线程的栈，诊断页每帧调一次会卡）
         ThreadGroup root = Thread.currentThread().getThreadGroup();
         while (root.getParent() != null) {
             root = root.getParent();

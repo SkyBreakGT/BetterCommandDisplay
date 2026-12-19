@@ -13,7 +13,6 @@ import net.minecraft.network.chat.Component;
 import java.util.List;
 import java.util.Locale;
 
-// token 输入到 { 时弹出 NBT 结构标注面板：紫色标签名 + 绿色层级提示，点击标签插入输入框
 public final class BcdNbtPanel {
     private static final int HEAD = 12;
     private static final int ROW = 10;
@@ -54,14 +53,12 @@ public final class BcdNbtPanel {
         Font font = BcdFont.get();
         tags = entry.nbtSchema();
         boolean empty = tags.isEmpty();
-        // 按住 Shift 展开全部标签；面板高度受翻译条上方空间限制，放不下时按可用行数收缩
         int maxRows = net.minecraft.client.gui.screens.Screen.hasShiftDown() ? 24 : VISIBLE;
         int allowed = Math.max(1, (b[1] - 6) / ROW);
         rows = empty ? 1 : Math.min(Math.min(maxRows, tags.size()), allowed);
         pw = Math.max(120, Math.min(360, b[2] - b[0]));
         int h = HEAD + rows * ROW + 3;
         px = b[0];
-        // NBT 面板画在翻译条上方（翻译条矩形由渲染层每帧更新）
         py = Math.max(2, b[1] - h - 4);
         visible = true;
 
@@ -84,7 +81,6 @@ public final class BcdNbtPanel {
         }
     }
 
-    // 命中标签行返回应插入的标签名（末段），否则 null
     public static String hitTag(double mx, double my) {
         if (!visible || tags.isEmpty() || mx < px || mx > px + pw) {
             return null;
@@ -99,12 +95,10 @@ public final class BcdNbtPanel {
         return lastSegment(tags.get(row));
     }
 
-    // 根指令 → NBT 条目的反查结果缓存：输入 NBT 时每帧都会调用，词库不变时不再全表扫描
     private static String schemaRoot = null;
     private static int schemaRev = -1;
     private static LexiconEntry schemaHit = null;
 
-    // 根指令精确匹配优先（schema 空也返回，用于显示无标注提示），否则取前缀匹配中首个带 schema 的条目
     private static LexiconEntry schemaEntry(String root) {
         if (root.isEmpty()) {
             return null;

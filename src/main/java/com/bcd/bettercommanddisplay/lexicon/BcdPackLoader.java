@@ -21,16 +21,12 @@ import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
-// 离线包：zip 放 config/bettercommanddisplay/packs/，根级与 lexicons/ 进词库目录，
-// themes/ 进主题目录，产物统加 pack-<包名>- 前缀
-// 幂等靠 packs/.bcd-pack-state 记 zip 修改时间与大小，变更时先清旧产物再重提，避免残留旧词条
 public final class BcdPackLoader {
 
     private static final Path PACK_DIR = FMLPaths.CONFIGDIR.get()
             .resolve("bettercommanddisplay").resolve("packs");
     private static final Path STATE_FILE = PACK_DIR.resolve(".bcd-pack-state");
     private static final String PREFIX = "pack-";
-    // 与 LexiconLoader 压缩炸弹防护保持一致
     private static final long MAX_BYTES = 32L * 1024 * 1024;
     private static final int MAX_ENTRIES = 512;
 
@@ -41,7 +37,6 @@ public final class BcdPackLoader {
         return PACK_DIR;
     }
 
-    // 同步执行，调用方需转到后台线程
     public static synchronized int loadAll() {
         if (!Files.isDirectory(PACK_DIR)) {
             return 0;
@@ -73,7 +68,6 @@ public final class BcdPackLoader {
         } catch (IOException e) {
             BetterCommandDisplay.LOGGER.warn("[BCD] 离线包目录读取失败：{}", e.toString());
         }
-        // 已删除的 zip 不清会永久残留词条
         for (String old : state.stringPropertyNames()) {
             if (!nextState.containsKey(old)) {
                 removeExtracted(old);
@@ -84,7 +78,6 @@ public final class BcdPackLoader {
         return written;
     }
 
-    // 文件被占用时返回 null，本次跳过
     private static String stampOf(Path zip) {
         try {
             return Files.getLastModifiedTime(zip).toMillis() + ":" + Files.size(zip);
@@ -112,7 +105,6 @@ public final class BcdPackLoader {
                 }
                 String name = e.getName();
                 String lower = name.toLowerCase(Locale.ROOT);
-                // 跳过压缩工具垃圾与嵌套 zip，只装配扁平结构
                 if (lower.startsWith("__macosx") || lower.startsWith("._")
                         || lower.contains("/._") || lower.endsWith(".ds_store") || lower.endsWith(".zip")) {
                     continue;
@@ -120,14 +112,12 @@ public final class BcdPackLoader {
                 boolean themed = isThemeEntry(lower);
                 boolean json = lower.endsWith(".json");
                 boolean txt = lower.endsWith(".txt");
-                // 主题只认 json，txt 多是说明文档
                 if (themed ? !json : (!json && !txt)) {
                     continue;
                 }
                 byte[] data = readBounded(zis, MAX_BYTES - total);
                 total += data.length;
                 String text = new String(data, StandardCharsets.UTF_8);
-                // 与 LexiconLoader.loadZip 同判定，无声明头的 txt 多是说明文档
                 if (!themed && txt && !text.contains("#mod_id") && !text.contains("\"key\"")) {
                     continue;
                 }
@@ -136,7 +126,6 @@ public final class BcdPackLoader {
                     base = base.substring(0, base.length() - 4) + ".json";
                 }
                 String stem = base.endsWith(".json") ? base.substring(0, base.length() - 5) : base;
-                // 主题带序号，safeId 可能把中文名压成同一个词
                 String outName = themed
                         ? PREFIX + safeZip + "-" + (++themeSeq) + "-" + LexiconLoader.safeId(stem, "theme") + ".json"
                         : PREFIX + safeZip + "-" + LexiconLoader.safeId(stem, "lexicon") + ".json";
@@ -156,7 +145,6 @@ public final class BcdPackLoader {
         return written;
     }
 
-    // 词库与主题两个目录一起清
     private static void removeExtracted(String zipName) {
         String safeZip = LexiconLoader.safeId(zipName.substring(0, zipName.length() - 4), "pack");
         String prefix = PREFIX + safeZip + "-";
@@ -174,21 +162,17 @@ public final class BcdPackLoader {
                 try {
                     Files.deleteIfExists(p);
                 } catch (IOException ignored) {
-                    // 被占用时保留旧文件
                 }
             }
         } catch (IOException ignored) {
-            // 目录不存在
         }
     }
 
-    // Windows 压缩工具可能写反斜杠
     private static boolean isThemeEntry(String lower) {
         String p = lower.replace('\\', '/');
         return p.startsWith("themes/") || p.contains("/themes/");
     }
 
-    // 与 BcdThemeStore.themeDir() 必须一致
     private static Path themeDir() {
         return FMLPaths.CONFIGDIR.get().resolve("bettercommanddisplay").resolve("themes");
     }

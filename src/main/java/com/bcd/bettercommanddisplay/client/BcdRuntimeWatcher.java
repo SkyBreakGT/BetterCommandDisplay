@@ -21,12 +21,9 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-// 运行时新指令检测：服务器在游戏中途下发新指令树（插件热加载等）时，
-// 把词库未收录的根指令补进当前服务器模板并提示玩家补释义
 public final class BcdRuntimeWatcher {
     private static final long MIN_INTERVAL_MS = 3000;
     private static long lastRun = 0;
-    // 本会话已处理过的新根指令：同一指令只补一次模板、只提示一次
     private static final Set<String> handled = new HashSet<>();
 
     private BcdRuntimeWatcher() {
@@ -44,7 +41,6 @@ public final class BcdRuntimeWatcher {
         }
         lastRun = now;
         Minecraft mc = Minecraft.getInstance();
-        // 单机模板由进世界时的生成器全量覆盖，无需运行时检测；生成器未跑完时不判（避免误报）
         if (mc.player == null || mc.getConnection() == null || mc.hasSingleplayerServer()
                 || !BcdTemplateGenerator.isDone()) {
             return;
@@ -61,7 +57,6 @@ public final class BcdRuntimeWatcher {
                     continue;
                 }
                 String name = node.getName().toLowerCase(Locale.ROOT);
-                // 按服务器区分：换服后同一根指令在新服务器仍算未收录，不能被上个服的处理记录吞掉
                 String handledKey = tag + '|' + name;
                 if (vanilla.contains(name) || handled.contains(handledKey)
                         || LexiconManager.lookup("/" + name) != null) {
@@ -74,7 +69,6 @@ public final class BcdRuntimeWatcher {
                 return;
             }
             fresh.sort(Comparator.naturalOrder());
-            // 写文件与重载词库都是磁盘活，挪到后台线程，别卡主线程的这一帧
             final String fileTag = tag;
             final java.util.List<String> toAppend = fresh;
             Thread t = new Thread(() -> {
@@ -106,7 +100,6 @@ public final class BcdRuntimeWatcher {
         }
     }
 
-    // 把新根指令追加进 server-<地址>.json：已存在的条目原样保留，只加缺失项
     private static int appendToServerFile(String tag, java.util.List<String> fresh) throws Exception {
         Path file = LexiconManager.lexiconDir().resolve("server-" + tag + ".json");
         Map<String, LexiconEntry> old = new LinkedHashMap<>();

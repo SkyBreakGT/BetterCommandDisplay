@@ -41,7 +41,6 @@ public final class LexiconExporter {
     private LexiconExporter() {
     }
 
-    // 写入词库声明，站点审核靠它判断版本兼容
     private static String mcVersion() {
         try {
             return net.minecraft.SharedConstants.getCurrentVersion().getName();
@@ -50,7 +49,6 @@ public final class LexiconExporter {
         }
     }
 
-    // 与词库同目录，打开一次能看到全部数据文件
     public static Path exportsDir() {
         return LexiconManager.lexiconDir();
     }
@@ -65,7 +63,6 @@ public final class LexiconExporter {
                 try (Stream<Path> s = Files.list(dir)) {
                     s.filter(p -> {
                         String n = p.getFileName().toString();
-                        // pack- 是离线包装配产物，再打包会套娃
                         return LexiconManager.isLexiconFile(n) && n.endsWith(".json") && !n.startsWith("pack-");
                     }).forEach(p -> {
                         try {
@@ -77,7 +74,6 @@ public final class LexiconExporter {
                     });
                 }
             }
-            // 装配器靠目录区分主题与词库
             Path themes = BcdThemeStore.themeDir();
             if (Files.isDirectory(themes)) {
                 try (Stream<Path> s = Files.list(themes)) {
@@ -120,7 +116,6 @@ public final class LexiconExporter {
         return f != null && !f.cname().isBlank() ? f.cname() : target;
     }
 
-    // 未连接服务器返回 null
     public static String currentServerTag() {
         Minecraft mc = Minecraft.getInstance();
         ServerData data = mc != null ? mc.getCurrentServer() : null;
@@ -190,7 +185,6 @@ public final class LexiconExporter {
         if (f != null && !f.entries().isEmpty()) {
             return write(f.modId(), f.cname(), f.entries(), f.author());
         }
-        // 原版模板只收原版根指令，模组/插件指令不进原版词库
         Set<String> roots = BcdTemplateGenerator.vanillaRoots();
         List<LexiconEntry> vanilla = collectAllLiteralPaths().stream()
                 .filter(e -> roots.contains(e.key().substring(1).split("[ :]", 2)[0].toLowerCase(Locale.ROOT)))
@@ -198,7 +192,6 @@ public final class LexiconExporter {
         return write("vanilla", "原版", vanilla, null);
     }
 
-    // 到参数节点截止，参数位交给动态树下探
     public static List<LexiconEntry> collectAllLiteralPaths() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.getConnection() == null) {
@@ -253,7 +246,6 @@ public final class LexiconExporter {
     public static Path write(String modId, String cname, List<LexiconEntry> entries, String author) throws IOException {
         Path dir = exportsDir();
         Files.createDirectories(dir);
-        // mod_id 来自文件头，统一走 sourceFileOf 防路径越界
         Path file = LexiconManager.sourceFileOf(modId);
         if (file == null) {
             throw new IOException("词库标识非法: " + modId);
@@ -262,7 +254,6 @@ public final class LexiconExporter {
         return file;
     }
 
-    // 分区序：指令 → 选择器 → 物品 → 实体 → 药水 → 附魔 → 其它（宏/自定义）
     private static final String[] SECTIONS = {"指令", "选择器", "物品", "实体", "药水效果", "附魔", "其它词条"};
 
     private static int sectionOf(LexiconEntry e) {
@@ -312,7 +303,6 @@ public final class LexiconExporter {
                 if (prevSection != -1) {
                     sb.append('\n');
                 }
-                // 解析器跳过 # 行与空行，分区注释仅供阅读
                 sb.append("  # ────── ").append(SECTIONS[sec]).append(" ──────\n");
                 prevSection = sec;
             }
@@ -323,7 +313,6 @@ public final class LexiconExporter {
             sb.append('\n');
         }
         sb.append("]\n");
-        // 临时文件 + 原子替换，崩溃/断电不会留下半截词库
         Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
         Files.writeString(tmp, sb.toString(), StandardCharsets.UTF_8);
         try {
@@ -333,7 +322,6 @@ public final class LexiconExporter {
         }
     }
 
-    // key 在前 value 在后，正则兜底恢复依赖此顺序
     private static void writeEntry(StringBuilder sb, LexiconEntry e) {
         sb.append("  {\n");
         sb.append("    \"key\": ").append(GSON.toJson(e.key())).append(",\n");

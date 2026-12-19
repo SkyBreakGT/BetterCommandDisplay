@@ -8,12 +8,6 @@ import org.lwjgl.glfw.GLFW;
 
 import java.util.function.Consumer;
 
-// 沉浸式专注模式（v7.0 §3.4）
-// 在聊天输入框按 Ctrl+Enter 呼出半屏多行编辑器：长指令、复杂 NBT 可以分多行书写，
-// 提交时把换行压缩成单行再写回输入框。纯客户端，不改变任何发送路径
-//
-// 编辑器是自绘的（1.20.1 没有 MultiLineEditBox）：维护单个 StringBuilder + 光标索引，
-// 渲染时按行切分，附带轻量语法高亮（指令词 / 选择器 / NBT / 字符串）
 public final class BcdZenScreen extends Screen {
 
     private static final int LINE_H = 10;
@@ -32,9 +26,7 @@ public final class BcdZenScreen extends Screen {
     private int cursor;
     private int scroll;
     private long caretAt = System.currentTimeMillis();
-    // 用户主动滚动后暂停「跟随光标」，直到下一次光标移动
     private boolean followCaret = true;
-    // 撤销栈：连续输入 1 秒内合并为一个快照，避免每个字符都占一格
     private final java.util.ArrayDeque<Snapshot> undo = new java.util.ArrayDeque<>();
     private long lastEditAt;
     private boolean lastWasInsert;
@@ -62,8 +54,6 @@ public final class BcdZenScreen extends Screen {
                 .bounds(cx + 4, y, 150, 20).build());
     }
 
-    // ── 渲染 ──
-
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         renderBackground(g);
@@ -71,7 +61,6 @@ public final class BcdZenScreen extends Screen {
         int top = 24;
         int right = this.width - PAD;
         int bottom = this.height - 40;
-        // 半屏编辑区底板
         g.fill(left - 2, top - 2, right + 2, bottom + 2, 0xC0000000);
         g.drawString(this.font, this.title, left, 8, 0xFFFFFF, false);
 
@@ -80,7 +69,6 @@ public final class BcdZenScreen extends Screen {
         if (followCaret) {
             clampScroll(visible);
         } else {
-            // 用户滚轮翻看过内容后，不要每帧把视图拽回光标位置
             scroll = Math.max(0, Math.min(scroll, Math.max(0, lineCount - visible)));
         }
         int caretLine = lineOf(cursor);
@@ -96,14 +84,11 @@ public final class BcdZenScreen extends Screen {
             }
             y += LINE_H;
         }
-        // 底部提示：字符数与行数
         String status = text.length() + " 字符 · " + lineCount + " 行 · 提交时自动压缩为单行";
         g.drawString(this.font, status, left, bottom + 4, COLOR_DIM, false);
         super.render(g, mouseX, mouseY, partialTick);
     }
 
-    // 轻量语法高亮：指令词黄色、@选择器青色、NBT 括号优先、引号内灰色
-    // 逐字符扫描，单行最多几百字符，渲染开销可忽略
     private void drawHighlighted(GuiGraphics g, String line, int x, int y) {
         int i = 0;
         int n = line.length();
@@ -144,8 +129,6 @@ public final class BcdZenScreen extends Screen {
                     y, color, false);
         }
     }
-
-    // ── 文本模型 ──
 
     private int lineCount() {
         int count = 1;
@@ -201,7 +184,6 @@ public final class BcdZenScreen extends Screen {
 
     private void pushUndo(boolean inserting) {
         long now = System.currentTimeMillis();
-        // 连续插入合并：1 秒内只留第一个快照，撤销时一次退回一整段输入
         if (inserting && lastWasInsert && now - lastEditAt < 1000) {
             lastEditAt = now;
             return;
@@ -268,8 +250,6 @@ public final class BcdZenScreen extends Screen {
         }
     }
 
-    // ── 输入 ──
-
     @Override
     public boolean charTyped(char codePoint, int modifiers) {
         if (Character.isISOControl(codePoint)) {
@@ -308,11 +288,9 @@ public final class BcdZenScreen extends Screen {
         }
         if (ctrl && key == GLFW.GLFW_KEY_V) {
             try {
-                // 专注模式保留换行：这正是它的用途所在
                 insert(this.minecraft == null ? ""
                         : this.minecraft.keyboardHandler.getClipboard());
             } catch (Throwable ignored) {
-                // 剪贴板不可用时忽略
             }
             return true;
         }
@@ -353,7 +331,6 @@ public final class BcdZenScreen extends Screen {
         return super.keyPressed(key, scan, mods);
     }
 
-    // 上下移动：保持列号，目标行不够长时落到行尾
     private void moveVertical(int delta) {
         int line = lineOf(cursor);
         int col = cursor - lineStart(line);
@@ -387,7 +364,6 @@ public final class BcdZenScreen extends Screen {
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
-    // 鼠标滚轮滚动长文本：滚动后暂停跟随光标，避免下一次重绘又跳回光标处
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
         int visible = Math.max(1, (this.height - 24 - PAD) / LINE_H);
@@ -397,10 +373,6 @@ public final class BcdZenScreen extends Screen {
         return true;
     }
 
-    // ── 提交 / 取消 ──
-
-    // 压缩规则：换行变空格、连续空白合并、首尾去空白
-    // 只在提交时做一次，编辑过程中保留用户的原始排版
     private void commit() {
         String flat = text.toString().replace('\n', ' ').replace('\r', ' ')
                 .replaceAll("\\s{2,}", " ").trim();
@@ -408,7 +380,6 @@ public final class BcdZenScreen extends Screen {
             try {
                 onCommit.accept(flat);
             } catch (Throwable ignored) {
-                // 回调异常不能把界面卡住
             }
         }
         if (this.minecraft != null) {

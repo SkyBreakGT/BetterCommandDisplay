@@ -16,9 +16,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-// 节点配置装载：config/bcd-llm/providers.json。
-// 文件不存在时生成一份全禁用的模板（玩家不配置就不会产生任何网络请求）。
-// enabled=false 的节点不进入路由链。
 public final class ProviderRegistry {
 
     private static final Logger LOG = LoggerFactory.getLogger("BCD-LLM");
@@ -42,7 +39,6 @@ public final class ProviderRegistry {
         }
     }
 
-    // 配置改动后调用（/bcdllm reload 或设置界面保存）
     public static synchronized void reload() {
         router = build();
     }
@@ -51,14 +47,10 @@ public final class ProviderRegistry {
         return CONFIG_FILE;
     }
 
-    // 当前全部节点配置（含未启用的），供诊断界面展示
     public static List<EndpointConfig> configs() {
         return loadConfigs();
     }
 
-    // 切换节点启用状态并立即持久化 + 重建路由链。
-    // 只改 enabled 一个字段，其余字段（含注释、玩家自定义项）原样保留，
-    // 因此不能用「解析成对象再整体重写」的做法
     public static synchronized boolean toggleEnabled(String id) {
         if (id == null || id.isBlank() || !Files.isRegularFile(CONFIG_FILE)) {
             return false;
@@ -200,7 +192,6 @@ public final class ProviderRegistry {
         }
     }
 
-    // 首次生成的模板：全部 enabled=false，玩家填好 key 并改成 true 才启用
     private static void writeTemplate() {
         String template = """
                 {

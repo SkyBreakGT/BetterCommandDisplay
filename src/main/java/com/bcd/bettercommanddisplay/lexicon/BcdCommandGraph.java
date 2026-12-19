@@ -18,21 +18,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-// 指令依赖知识图谱（v7.0 §2.2.3）
-// 用一份轻量 JSON 描述「写了 A 之后通常还需要 B」的关系，例如 /give 之前先 /gamemode
-// 搜索命中不足时用图谱补全，避免玩家搜到一条指令却不知道前置条件
-//
-// 配置文件：config/bettercommanddisplay/graph.json
-// {
-//   "links": [
-//     { "from": "/give", "to": "/gamemode", "reason": "先切换游戏模式", "weight": 80 }
-//   ]
-// }
 public final class BcdCommandGraph {
 
     private static final Path FILE = FMLPaths.CONFIGDIR.get()
             .resolve("bettercommanddisplay").resolve("graph.json");
-    // from → 关联列表（已按 weight 降序）
     private static volatile Map<String, List<Link>> links = Map.of();
 
     private BcdCommandGraph() {
@@ -45,7 +34,6 @@ public final class BcdCommandGraph {
         return FILE;
     }
 
-    // 重新读取图谱；文件不存在时生成一份示例模板，方便玩家照着写
     public static synchronized void reload() {
         try {
             if (!Files.isRegularFile(FILE)) {
@@ -76,7 +64,6 @@ public final class BcdCommandGraph {
                         weight = o.get("weight").getAsInt();
                     }
                 } catch (Throwable ignored) {
-                    // 权重写错时用默认值
                 }
                 map.computeIfAbsent(from, k -> new ArrayList<>())
                         .add(new Link(from, to, str(o, "reason"), weight));
@@ -94,8 +81,6 @@ public final class BcdCommandGraph {
         }
     }
 
-    // 搜索结果不足 limit 时，用图谱给第一条结果补上关联指令
-    // 只在「结果偏少」时介入，不打乱已有的高置信匹配顺序
     public static List<LexiconEntry> expand(List<LexiconEntry> current, List<LexiconEntry> pool, int limit) {
         if (current == null || current.isEmpty() || pool == null || limit <= 0) {
             return current == null ? List.of() : current;
@@ -123,7 +108,6 @@ public final class BcdCommandGraph {
                 }
                 for (LexiconEntry candidate : pool) {
                     if (norm(candidate.key()).equals(target)) {
-                        // 不替换原 entry：直接借用目标条目，搜索结果只读
                         out.add(candidate);
                         break;
                     }

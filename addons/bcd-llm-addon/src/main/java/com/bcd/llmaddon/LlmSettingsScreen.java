@@ -11,10 +11,6 @@ import net.minecraft.Util;
 
 import java.util.List;
 
-// AI 节点配置界面。
-// 节点条目直接读 config/bcd-llm/providers.json，点击按钮切换 enabled（只改这一个字段，
-// 其余字段原位保留），保存后立即重建路由链。
-// key 的输入仍建议走环境变量（apiKeyEnv），界面上只显示「已配置 / 未配置」，不显示内容。
 public final class LlmSettingsScreen extends Screen {
 
     private static final int ROW_H = 24;
@@ -60,7 +56,6 @@ public final class LlmSettingsScreen extends Screen {
             addRenderableWidget(none);
             y += ROW_H;
         }
-        // 翻译开关：关掉后主模组的聊天翻译立即失效（不再产生任何模型调用）
         boolean transOn = com.bcd.llmaddon.provider.LlmTranslateProvider.instance().enabled();
         addRenderableWidget(Button.builder(
                 Component.literal("聊天翻译: " + (transOn ? "开" : "关")), b -> {
@@ -68,14 +63,12 @@ public final class LlmSettingsScreen extends Screen {
                     lp.setEnabled(!lp.enabled());
                     b.setMessage(Component.literal("聊天翻译: " + (lp.enabled() ? "开" : "关")));
                 }).bounds(left, y, 150, 20).build());
-        // 本地代理：默认关闭，点击即启停；只监听 127.0.0.1
         addRenderableWidget(Button.builder(
                 Component.literal("本地代理: " + (com.bcd.llmaddon.provider.ProxyServer.running() ? "开" : "关")), b -> {
                     boolean on = com.bcd.llmaddon.provider.ProxyServer.toggle();
                     b.setMessage(Component.literal("本地代理: " + (on ? "开" : "关")));
                 }).bounds(left + 160, y, 150, 20).build());
         y += ROW_H;
-        // 底部操作区
         int by = this.height - 52;
         addRenderableWidget(Button.builder(Component.literal("打开配置目录"), b ->
                         Util.getPlatform().openFile(ProviderRegistry.configFile().getParent().toFile()))

@@ -20,7 +20,6 @@ public class BcdBrowserScreen extends Screen {
     private static final int ROW = 12;
     private static int typeIdx = 0;
     private static int modIdx = 0;
-    // 面板位置（会话内记忆），默认屏幕右侧、输入框上方
     private static int px = -1, py = -1;
 
     private final Screen parent;
@@ -34,7 +33,6 @@ public class BcdBrowserScreen extends Screen {
     private int listX, listY, listW, listH;
     private int panelW, panelH;
     private final Map<LexiconEntry, String> owners = new java.util.IdentityHashMap<>();
-    // 列表与归属每帧都要用：按词库版本 + 当前筛选条件缓存，词库没变时不再全量重扫
     private int ownersRev = -1;
     private int modListRev = -1;
     private final List<String> modListCache = new ArrayList<>();
@@ -51,7 +49,6 @@ public class BcdBrowserScreen extends Screen {
 
     @Override
     protected void init() {
-        // 面板宽度不能超过屏幕：320 GUI 宽（部分安卓/低分辨率窗口）时 350 会把右侧按钮切掉
         panelW = Math.min(350, Math.max(200, this.width - 4));
         panelH = Math.max(120, Math.min(this.height - 100, 260));
         if (px < 0 || py < 0) {
@@ -79,7 +76,6 @@ public class BcdBrowserScreen extends Screen {
         if (modIdx >= mods.size()) {
             modIdx = 0;
         }
-        // 分类两个按钮按面板宽度对半分，窄屏下不会顶出面板
         int halfW = (panelW - 7) / 2;
         modBtn = Button.builder(
                         Component.translatable("screen.bcd.browser.mod", modName(mods.get(modIdx))), b -> {
@@ -111,23 +107,19 @@ public class BcdBrowserScreen extends Screen {
     }
 
     private List<LexiconEntry> filtered() {
-        // 词条归属反查表：避免逐条全词库 equals 的 O(N^2) 开销
         rebuildOwners();
         String q = search.getValue().trim().toLowerCase(Locale.ROOT);
         String type = TYPES[typeIdx];
-        // 后台重载可能让模组列表变短，取之前先钳制，否则会抛下标越界
         List<String> mods = modList();
         if (modIdx >= mods.size()) {
             modIdx = 0;
         }
         String mod = mods.get(modIdx);
-        // 条件与词库版本都没变时直接复用上一帧结果（搜索界面开着时每帧都会走这里）
         if (cacheList != null && cacheRev == LexiconManager.version()
                 && type.equals(cacheType) && mod.equals(cacheMod) && q.equals(cacheQ)) {
             return cacheList;
         }
         List<LexiconEntry> out = new ArrayList<>();
-        // 收藏分类一次性取快照，避免逐词条加锁
         java.util.Set<String> favSet = "fav".equals(type) ? BcdFavorites.snapshot() : null;
         for (LexiconEntry e : LexiconManager.snapshot()) {
             if ("fav".equals(type)) {
@@ -151,7 +143,6 @@ public class BcdBrowserScreen extends Screen {
             }
             String k = LexiconManager.keyLower(e);
             String v = LexiconManager.valueLower(e);
-            // 残缺字符：所有字符按顺序出现于 key 或 value 中
             if (k.contains(q) || v.contains(q) || subsequence(k, q) || subsequence(v, q)) {
                 out.add(e);
             }
@@ -227,7 +218,6 @@ public class BcdBrowserScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics g) {
-        // 浮动面板，不做全屏暗化
     }
 
     @Override
@@ -247,7 +237,6 @@ public class BcdBrowserScreen extends Screen {
 
         List<LexiconEntry> list = filtered();
         int maxRows = listH / ROW;
-        // 上下界都钳制，向上滚过顶出现负索引会直接越界闪退
         scroll = Math.max(0, Math.min(scroll, Math.max(0, list.size() - maxRows)));
         g.fill(listX, listY, listX + listW, listY + listH, 0x40000000);
 
@@ -268,7 +257,6 @@ public class BcdBrowserScreen extends Screen {
             String right = typeTag + " " + modName(modOf(e));
             g.drawString(BcdFont.get(), clip(right, listW - 260), listX + listW - BcdFont.get().width(
                     clip(right, listW - 260)) - 18, y + 2, 0x909090, false);
-            // 收藏星标：行最右侧
             boolean fav = BcdFavorites.isFavorite(e.key());
             g.drawString(BcdFont.get(), fav ? "★" : "☆", listX + listW - 14, y + 2,
                     fav ? 0xFFD700 : 0x606060, false);
@@ -281,7 +269,6 @@ public class BcdBrowserScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        // 标题栏拖拽
         if (button == 0 && mouseY >= py && mouseY <= py + 15
                 && mouseX >= px && mouseX <= px + panelW - 16) {
             dragging = true;
@@ -291,7 +278,6 @@ public class BcdBrowserScreen extends Screen {
         }
         if (button == 0 && mouseX >= listX && mouseX <= listX + listW
                 && mouseY >= listY && mouseY <= listY + listH) {
-            // 只认完整可见的行：列表高度不是行高整数倍时，底部露出的半行属于被裁掉的条目
             int visibleRows = listH / ROW;
             if ((int) mouseY >= listY + visibleRows * ROW) {
                 return true;
@@ -300,10 +286,9 @@ public class BcdBrowserScreen extends Screen {
             List<LexiconEntry> list = filtered();
             if (row >= 0 && row < list.size()) {
                 LexiconEntry e = list.get(row);
-                // 点击星标区（行最右 18px）：切换收藏，不复制
                 if (mouseX >= listX + listW - 18) {
                     BcdFavorites.toggle(e.key());
-                    cacheList = null; // 强制刷新列表（收藏分类可能变化）
+                    cacheList = null;
                     return true;
                 }
                 long now = System.currentTimeMillis();
@@ -367,7 +352,6 @@ public class BcdBrowserScreen extends Screen {
         if (BcdFont.get().width(s) <= width) {
             return s;
         }
-        // 宽度不够塞下省略号时直接不画，否则算出的保留字符数是负数，截取会抛异常
         int keep = (width - 10) / 6;
         if (keep <= 0) {
             return "";

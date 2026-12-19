@@ -13,9 +13,6 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
 
-// Anthropic Messages API 适配器。
-// 与 OpenAI 的差异：system 消息要提到顶层 system 字段、鉴权用 x-api-key、
-// 必须带 anthropic-version、响应文本在 content[].text 而不是 choices[].message.content。
 public final class AnthropicProvider implements ChatProvider {
 
     private static final String API_VERSION = "2023-06-01";
@@ -66,7 +63,6 @@ public final class AnthropicProvider implements ChatProvider {
             o.addProperty("content", m.content());
             arr.add(o);
         }
-        // Anthropic 要求 messages 非空，且第一条不能是 assistant
         if (arr.isEmpty()) {
             JsonObject o = new JsonObject();
             o.addProperty("role", "user");

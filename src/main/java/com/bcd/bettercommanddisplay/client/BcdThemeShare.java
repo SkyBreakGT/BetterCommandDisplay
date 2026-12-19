@@ -7,7 +7,6 @@ import com.google.gson.Gson;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 
-// BCD-UI-xxxx 分享码只含界面参数，不含背景图文件
 public final class BcdThemeShare {
     private static final String PREFIX = "BCD-UI-";
     private static final Gson GSON = new Gson();
@@ -46,7 +45,6 @@ public final class BcdThemeShare {
         if (raw == null) {
             return false;
         }
-        // 聊天/剪贴板可能带换行与空格
         String code = raw.replaceAll("\\s+", "");
         if (!code.startsWith(PREFIX) || code.length() <= PREFIX.length()) {
             return false;

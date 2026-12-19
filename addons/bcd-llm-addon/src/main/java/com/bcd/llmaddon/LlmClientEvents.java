@@ -16,13 +16,9 @@ import net.minecraftforge.fml.common.Mod;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-// 客户端入口：
-// 1) /bcdllm download|status|reload 三个子指令；没装模型时进世界会发一条可点击的「一键下载」提示
-// 2) 下载进度走动作栏，里程碑与结果走聊天栏，全部切回客户端线程再更新界面
 @Mod.EventBusSubscriber(modid = BcdLlmAddon.MOD_ID, value = Dist.CLIENT,
         bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class LlmClientEvents {
-    // 每个游戏会话只提示一次，避免反复刷屏
     private static boolean prompted = false;
 
     private LlmClientEvents() {
@@ -48,7 +44,6 @@ public final class LlmClientEvents {
                     chat("§b[BCD] 正在重新加载语义模型…");
                     return 1;
                 }))
-                // 只输 /bcdllm 时等同于 status
                 .executes(ctx -> {
                     printStatus();
                     return 1;
@@ -56,15 +51,12 @@ public final class LlmClientEvents {
         event.getDispatcher().register(root);
     }
 
-    // 进世界时若缺模型，给一条可点击的一键下载提示
     @SubscribeEvent
     public static void onLogin(ClientPlayerNetworkEvent.LoggingIn event) {
         if (prompted) {
             return;
         }
         prompted = true;
-        // 同进程已有 onnxruntime.dll（如 Verity 的 sherpa-onnx）时扩展会主动停用，
-        // 这时提示下载模型没有意义，直接说明原因
         String host = OrtConflict.knownHost();
         if (host != null) {
             chat("§e[BCD] 检测到 " + host + " 已加载 ONNX Runtime，语义检索扩展已自动停用（避免原生库冲突）");
@@ -85,7 +77,6 @@ public final class LlmClientEvents {
     }
 
     private static void startDownload() {
-        // 原生库冲突时下载了也用不了，别让玩家白等 24 MB
         String host = OrtConflict.knownHost();
         if (host != null && !Boolean.getBoolean("bcd.llm.ignoreOrtConflict")) {
             chat("§c[BCD] 检测到 " + host + " 已加载 ONNX Runtime，语义扩展无法启用，已取消下载");
@@ -105,7 +96,6 @@ public final class LlmClientEvents {
         });
     }
 
-    // 下载线程回调：百分比走动作栏，其它状态走聊天栏
     private static void progress(String text) {
         Minecraft mc = Minecraft.getInstance();
         if (text.startsWith("下载中")) {

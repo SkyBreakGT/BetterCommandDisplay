@@ -5,9 +5,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-// 指令语义模板：把 "/tp A B" 这类字面指令翻成 "传送 A 到 B" 的自然中文
-// 仅覆盖高频原版指令；命中则用模板渲染，未命中回退到词库释义 + 参数原文
-// 模板里 {} 是参数占位符，按顺序填入命中路径之后的参数；多出来的参数接在末尾
 public final class BcdSemantic {
 
     private static final Map<String, String> RULES = Map.ofEntries(
@@ -65,9 +62,6 @@ public final class BcdSemantic {
     private BcdSemantic() {
     }
 
-    // 返回 null 表示无规则，调用方回退到词库释义
-    // 每个参数是一组带颜色的分段（内容 ID 被翻译成中文、后面还可能跟着已翻译的 NBT），
-    // 模板字面段用 THEME 占位，渲染时换成当前主题色——这样译文里每个词都保留它原文的颜色
     public static List<BcdBarText.Seg> render(String key, List<List<BcdBarText.Seg>> params) {
         String tpl = RULES.get(key.toLowerCase(Locale.ROOT));
         if (tpl == null) {
@@ -80,9 +74,6 @@ public final class BcdSemantic {
                 slots++;
             }
         }
-        // 参数个数必须与模板占位符完全一致：坐标、消息这类参数是多词拼起来的，
-        // 数量对不上时硬填会把 /tp @s 100 64 200 译成"传送自己到100"
-        // 这种情况退回词库释义 + 参数原文，信息至少不会错位
         if (params.size() != slots) {
             return null;
         }
@@ -98,7 +89,6 @@ public final class BcdSemantic {
         return out;
     }
 
-    // 把模板按 {} 拆成字面段与占位符段，保留顺序
     private static List<String> splitTemplate(String tpl) {
         List<String> out = new ArrayList<>();
         int i = 0;

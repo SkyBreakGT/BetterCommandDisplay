@@ -19,10 +19,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-// 词库释义编辑器：列出所选词库中未翻译词条，逐条填写后写回原 .json 文件
 public class BcdLexiconEditorScreen extends Screen {
     private static final int ROW = 16;
-    // 会话内记忆的选中词库与滚动位置
     private static String selected = null;
 
     private final Screen parent;
@@ -55,13 +53,11 @@ public class BcdLexiconEditorScreen extends Screen {
             selected = mods.get(idx);
         }
 
-        // 面板宽度跟随屏幕，避免窄屏（320 GUI 宽）把保存按钮切掉
         panelW = Math.min(380, Math.max(240, this.width - 4));
         panelH = Math.max(160, Math.min(this.height - 100, 300));
         px = Math.max(2, (this.width - panelW) / 2);
         py = Math.max(2, (this.height - panelH) / 2 - 10);
 
-        // 顶部三个按钮按面板宽度均分：固定 150/108/108 在窄屏上会把保存按钮顶出面板
         int bw = topButtonW();
         fileBtn = Button.builder(fileLabel(), b -> {
                     if (!mods.isEmpty()) {
@@ -123,13 +119,11 @@ public class BcdLexiconEditorScreen extends Screen {
         return Component.translatable("screen.bcd.editor.file", name);
     }
 
-    // 当前服务器的词库文件（server-<地址>），单机或未生成时为 null
     private static String serverFile() {
         String tag = LexiconExporter.currentServerTag();
         return tag != null ? "server-" + tag : null;
     }
 
-    // 待翻译列表每帧都要用：同一个词库 + 词库版本不变时复用，避免逐帧排序整份词库
     private String cacheSel = null;
     private int cacheRev = -1;
     private List<LexiconEntry> cacheList = List.of();
@@ -162,7 +156,6 @@ public class BcdLexiconEditorScreen extends Screen {
         return out;
     }
 
-    // 滚动或换文件后重新绑定可见行的输入框
     private void rebind() {
         List<LexiconEntry> list = untranslated();
         scroll = Math.max(0, Math.min(scroll, Math.max(0, list.size() - maxRows)));
@@ -187,7 +180,6 @@ public class BcdLexiconEditorScreen extends Screen {
         if (f == null) {
             return;
         }
-        // 只允许写回词库目录内的文件：mod_id 来自词库文件头，不能被当成路径片段
         Path src = LexiconManager.sourceFileOf(selected, f.style());
         if (src == null) {
             BetterCommandDisplay.LOGGER.warn("[BCD] 词库 {} 标识非法，已拒绝写回", selected);
@@ -199,7 +191,6 @@ public class BcdLexiconEditorScreen extends Screen {
             toast(Component.translatable("screen.bcd.editor.no_zip"));
             return;
         }
-        // 只按 key 回填已编辑的释义，防止保存前的重载造成条目失配
         List<LexiconEntry> updated = new ArrayList<>();
         for (LexiconEntry e : f.entries()) {
             String v = edits.get(e.key());
@@ -249,8 +240,6 @@ public class BcdLexiconEditorScreen extends Screen {
         }
     }
 
-    // 条目身份定位所属词库文件（zip 来源同样返回，写回时再拒绝）
-    // 词库重载会整体换一批新对象，引用比较会失效，再按内容相等兜底
     public static LexiconLoader.LexiconFile ownerOf(LexiconEntry entry) {
         if (entry == null) {
             return null;
@@ -274,7 +263,6 @@ public class BcdLexiconEditorScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics g) {
-        // 浮动面板，不做全屏暗化
     }
 
     @Override
@@ -306,7 +294,6 @@ public class BcdLexiconEditorScreen extends Screen {
         super.render(g, mouseX, mouseY, partialTick);
     }
 
-    // 顶部三按钮等分宽度（左右各 3px、按钮间 4px）
     private int topButtonW() {
         return (panelW - 18) / 4;
     }

@@ -18,8 +18,6 @@ import java.nio.file.Path;
 import java.util.Locale;
 import java.util.function.Supplier;
 
-// 双端词库下发：服务端配套模组经该通道把词库 JSON 原文推给客户端，客户端落盘为 server-<地址>.json 并重载
-// 通道名、协议版本、消息索引必须和服务端模组完全一致；消息就是一条 UTF 字符串（词库文件原文）
 public final class BcdNetwork {
     private static final String PROTOCOL_VERSION = "1";
     private static final int MAX_BYTES = 1_048_576;
@@ -46,7 +44,6 @@ public final class BcdNetwork {
         ctx.setPacketHandled(true);
     }
 
-    // 已回到客户端主线程；把 IO + 重载丢到后台，避免卡帧
     private static void receive(String content) {
         BcdExecutors.runIo(() -> {
             try {
@@ -61,7 +58,6 @@ public final class BcdNetwork {
         if (content == null || content.isBlank()) {
             return;
         }
-        // 编码层已按字符数限长，这里再按字节数拦一道，防止恶意服务端塞超大词库
         if (content.getBytes(StandardCharsets.UTF_8).length > MAX_BYTES) {
             BetterCommandDisplay.LOGGER.warn("[BCD] 服务端下发的词库超过 1 MiB，已拒绝");
             return;
@@ -88,7 +84,6 @@ public final class BcdNetwork {
         }
     }
 
-    // 当前服务器地址归一化为文件名后缀（单机回退 local）
     private static String currentServerTag() {
         Minecraft mc = Minecraft.getInstance();
         net.minecraft.client.multiplayer.ServerData data = mc.getCurrentServer();

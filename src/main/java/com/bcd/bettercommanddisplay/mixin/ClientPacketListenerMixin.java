@@ -13,15 +13,11 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-// 系统消息 / 指令树双入口监听，加上发送管线的最后一道闸门
 @Mixin(ClientPacketListener.class)
 public abstract class ClientPacketListenerMixin {
-    // 每个连接一个实例；改写后重入发送时要跳过过滤，否则会无限套娃
-    // 用实例字段而不是静态字段：Mixin 不合并静态初始化块，静态 ThreadLocal 会是 null
     @Unique
     private boolean bcd$filtering;
 
-    // 系统消息入口：聊天区消息与指令报错覆盖条都从这里进报错面板，作为 ChatListener 之外的兜底
     @Inject(method = "handleSystemChat", at = @At("TAIL"))
     private void bcd$inspectSystemChat(ClientboundSystemChatPacket packet, CallbackInfo ci) {
         try {
@@ -33,7 +29,6 @@ public abstract class ClientPacketListenerMixin {
         }
     }
 
-    // 换服时指令树刷新，重新生成服务器词库与可用性标注
     @Inject(method = "handleCommands", at = @At("TAIL"))
     private void bcd$watchCommands(ClientboundCommandsPacket packet, CallbackInfo ci) {
         try {
@@ -42,8 +37,6 @@ public abstract class ClientPacketListenerMixin {
         }
     }
 
-    // 输入管线闸门：所有指令与聊天最终都会走 sendCommand / sendChat，
-    // 在这里统一跑开放 API 的发送前过滤器，并广播"已发送"事件
     @Inject(method = "sendCommand", at = @At("HEAD"), cancellable = true)
     private void bcd$filterCommand(String command, CallbackInfo ci) {
         bcd$handle(command, true, ci);
@@ -84,7 +77,6 @@ public abstract class ClientPacketListenerMixin {
             }
             BcdApi.fireSent(text, command);
         } catch (Throwable ignored) {
-            // 过滤器/监听器异常一律放行原消息，不能因为扩展出错让玩家发不出话
         }
     }
 }

@@ -9,9 +9,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-// BERT WordPiece 分词器：BGE-small-zh-v1.5 使用与 BERT 一致的分词方式。
-// 流程：基本分词（小写化、中文单字切分、标点切分）→ WordPiece 子词切分 → [CLS]/[SEP] 包裹。
-// vocab.txt 从模型同目录加载，每行一个 token，行号即 id。
 public final class BertTokenizer {
     public static final String CLS = "[CLS]";
     public static final String SEP = "[SEP]";
@@ -36,7 +33,6 @@ public final class BertTokenizer {
         return vocab.size();
     }
 
-    // 返回 input_ids（长度不超过 maxLen），已含 [CLS] 与 [SEP]
     public int[] encode(String text) {
         List<String> tokens = new ArrayList<>();
         tokens.add(CLS);
@@ -59,7 +55,6 @@ public final class BertTokenizer {
         return ids;
     }
 
-    // 基本分词：按空白切分，中文单字单独成词，标点单独成词，统一小写
     private List<String> basicTokenize(String text) {
         List<String> out = new ArrayList<>();
         StringBuilder cur = new StringBuilder();
@@ -88,7 +83,6 @@ public final class BertTokenizer {
         }
     }
 
-    // WordPiece：贪心最长前缀匹配，未命中的子词前加 ##，整词命中不到则标 [UNK]
     private List<String> wordpiece(String token) {
         List<String> out = new ArrayList<>();
         int start = 0;

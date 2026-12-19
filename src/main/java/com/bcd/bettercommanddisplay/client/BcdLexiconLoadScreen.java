@@ -21,7 +21,6 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Stream;
 
-// 词库加载选择：列出 lexicons 目录全部词库（含被禁用的），点击切换启用/禁用，立即重载生效
 public class BcdLexiconLoadScreen extends Screen {
     private static final int ROW = 24;
 
@@ -32,15 +31,12 @@ public class BcdLexiconLoadScreen extends Screen {
     private Component dropStatus;
     private long dropStatusAt;
     private boolean dropOk;
-    // 词库更新状态：点击「检查更新」后显示进度/结果
     private Component updateStatus;
     private long updateStatusAt;
     private boolean updateOk;
-    // 词库更新清单 URL 输入框
     private EditBox urlBox;
     private String urlText = "";
 
-    // 一行 = 一个词库（zip 内含多个词库时各占一行）
     private record Row(String modId, String cname, int count, String source) {
     }
 
@@ -94,7 +90,6 @@ public class BcdLexiconLoadScreen extends Screen {
         }
         addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose())
                 .bounds(this.width / 2 - 100, this.height - 32, 200, 20).build());
-        // URL 输入框 + 检查更新按钮：始终显示，用户粘贴清单地址后点按钮即可联网更新
         urlBox = new EditBox(BcdFont.get(), this.width / 2 - 155, this.height - 60, 240, 18,
                 Component.literal("词库更新清单 URL"));
         urlBox.setMaxLength(300);
@@ -128,9 +123,7 @@ public class BcdLexiconLoadScreen extends Screen {
         relayout();
     }
 
-    // 一键检查并下载更新：联网在 IO 线程，UI 状态在主线程更新
     private void runUpdate() {
-        // 先把输入框里的 URL 写入配置，BcdLexiconUpdater 从配置读取
         String url = urlText == null ? "" : urlText.trim();
         if (url.isEmpty()) {
             updateStatus = Component.literal("请先填写词库更新清单 URL");
@@ -178,7 +171,6 @@ public class BcdLexiconLoadScreen extends Screen {
     @Override
     public void renderBackground(GuiGraphics g) {
         super.renderBackground(g);
-        // 世界内只画半透明渐变底，聊天记录会透上来压住列表文字，补一层深色底隔离
         g.fill(0, 0, this.width, this.height, 0xE0101014);
     }
 
@@ -203,7 +195,6 @@ public class BcdLexiconLoadScreen extends Screen {
             g.drawCenteredString(BcdFont.get(), BcdTextCache.get("screen.bcd.browser.empty"),
                     this.width / 2, listY + 20, 0x808080);
         }
-        // 底部状态行：优先显示词库更新结果（5 秒内），否则显示拖拽导入状态/提示
         long now = System.currentTimeMillis();
         if (updateStatus != null && now - updateStatusAt < 5000) {
             g.drawCenteredString(BcdFont.get(), updateStatus, this.width / 2, this.height - 78,
@@ -218,7 +209,6 @@ public class BcdLexiconLoadScreen extends Screen {
         super.render(g, mouseX, mouseY, partialTick);
     }
 
-    // 词库列表页同样支持拖拽导入，导入后立即刷新列表
     @Override
     public void onFilesDrop(List<Path> paths) {
         if (paths == null || paths.isEmpty()) {

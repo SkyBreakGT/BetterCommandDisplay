@@ -14,8 +14,6 @@ import net.minecraft.network.chat.Component;
 import java.util.ArrayList;
 import java.util.List;
 
-// 聊天内右键菜单：Windows 风格的一级分组 + 侧面弹出二级列表
-// 不再画模糊背景，只画半透明底色，右键位置的内容决定可用分组
 public class BcdContextMenu extends Screen {
     private record Entry(String label, Runnable action) {
     }
@@ -36,7 +34,6 @@ public class BcdContextMenu extends Screen {
     private int menuY;
     private int menuW;
     private List<Group> groups = new ArrayList<>();
-    // 当前悬停展开的一级项；-1 表示没有展开
     private int openGroup = -1;
     private int subX;
     private int subY;
@@ -82,14 +79,12 @@ public class BcdContextMenu extends Screen {
                     }),
                     new Entry("复制指令", () -> BcdChatSelection.clipboard(key)),
                     new Entry("绑定为宏", () -> bindMacro(key))));
-            // 指令词条且能定位到可写回的词库文件时，才提供手动归类
             if (BcdClassifyScreen.classifiable(key)) {
                 wordOps.add(new Entry("归类到模组", () -> openClassify(key)));
             }
             groups.add(new Group("词条操作", wordOps));
         }
         boolean hasSrc = !copySource.isBlank();
-        // 宏：把输入框里已经写好的指令一键收藏为指令宏 / 按钮宏，或直接打开宏列表
         if (chatInput != null && !chatInput.isBlank()) {
             groups.add(new Group("宏", List.of(
                     new Entry("收藏为指令宏", () -> saveMacro(false)),
@@ -135,7 +130,6 @@ public class BcdContextMenu extends Screen {
             this.minecraft.setScreen(new BcdNbtGeneratorScreen(parent));
         }));
         groups.add(new Group("设置", settings));
-        // 其它模组通过 BcdApi.addContextMenuEntry 注册的扩展项，统一并入「扩展」分组
         List<BcdApi.ContextMenuEntry> extra = BcdApi.contextMenuEntries();
         if (!extra.isEmpty()) {
             List<Entry> apiEntries = new ArrayList<>();
@@ -177,7 +171,6 @@ public class BcdContextMenu extends Screen {
         }
     }
 
-    // 右键收藏：把当前输入内容存成单步宏。重名时自动追加时间后缀，避免覆盖已有宏
     private void saveMacro(boolean button) {
         if (chatInput == null || chatInput.isBlank()) {
             return;
@@ -229,7 +222,6 @@ public class BcdContextMenu extends Screen {
         }
     }
 
-    // 二级列表的位置：优先贴在一级项右侧，右缘放不下就翻到左侧
     private void layoutSubmenu(int groupIndex) {
         Group g = groups.get(groupIndex);
         subH = g.entries().size() * ITEM_H + 2;
@@ -247,7 +239,6 @@ public class BcdContextMenu extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        // 一级菜单底板（半透明，不做模糊）
         int h = groups.size() * ITEM_H + 2;
         g.fill(menuX, menuY, menuX + menuW, menuY + h, 0xF0101018);
         g.renderOutline(menuX, menuY, menuW, h, 0xFF3C3C50);
@@ -258,7 +249,6 @@ public class BcdContextMenu extends Screen {
                 g.fill(menuX + 1, y + 1, menuX + menuW - 1, y + ITEM_H - 1, 0x30FFFFFF);
             }
             g.drawString(BcdFont.get(), groups.get(i).label(), menuX + 8, y + 4, hover ? 0xFFFFA0 : 0xE0E0E0, false);
-            // 有子项的一级项右侧画箭头，和 Windows 的级联提示一致
             g.drawString(BcdFont.get(), "▸", menuX + menuW - 11, y + 4, hover ? 0xFFFFA0 : 0x909090, false);
         }
         if (openGroup >= 0 && openGroup < groups.size()) {
@@ -284,7 +274,6 @@ public class BcdContextMenu extends Screen {
             openGroup = idx;
         } else if (openGroup >= 0 && !insideSubmenu(mouseX, mouseY)
                 && !insideMain(mouseX, mouseY)) {
-            // 鼠标移到菜单外就收起二级列表，避免残留
             openGroup = -1;
         }
         super.mouseMoved(mouseX, mouseY);
@@ -331,7 +320,6 @@ public class BcdContextMenu extends Screen {
             }
             int idx = groupAt(mouseX, mouseY);
             if (idx >= 0) {
-                // Win 风格的右键菜单：点一级项只是展开，不直接执行
                 openGroup = idx;
                 return true;
             }
@@ -351,7 +339,6 @@ public class BcdContextMenu extends Screen {
 
     @Override
     public void onClose() {
-        // 返回聊天时保留当前输入与来源界面的返回链
         this.minecraft.setScreen(BcdChatScreen.restore(parent));
     }
 }

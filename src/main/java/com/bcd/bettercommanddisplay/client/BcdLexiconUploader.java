@@ -17,8 +17,6 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.function.Consumer;
 
-// 词库投稿：POST /api/lexicons，API Key 走 Bearer
-// 站点按 modId+style 查重，重复投稿回 409
 public final class BcdLexiconUploader {
     private static final Duration TIMEOUT = Duration.ofSeconds(30);
     private static final HttpClient HTTP = HttpClient.newBuilder()
@@ -65,7 +63,6 @@ public final class BcdLexiconUploader {
         }
         String content = Files.readString(src, StandardCharsets.UTF_8);
 
-        // 字段与站点 routes/lexicon.js 的投稿分支一一对应
         JsonObject body = new JsonObject();
         body.addProperty("content", content);
         body.addProperty("modId", f.modId());
@@ -91,7 +88,6 @@ public final class BcdLexiconUploader {
                 o = JsonParser.parseString(text).getAsJsonObject();
             }
         } catch (Exception ignored) {
-            // 非 JSON 响应按状态码报错
         }
         if (resp.statusCode() == 200) {
             String id = o != null && o.has("id") ? o.get("id").getAsString() : "";

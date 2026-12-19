@@ -18,14 +18,10 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 
-// 搜索点击权重：记录每个词条在搜索栏里被点选的次数，用于排序加成
-// 存成 config/bettercommanddisplay/search_weights.json，纯本地统计，可随时删除重建
 public final class BcdSearchWeights {
-    // 搜索列表在渲染线程读取，写盘放到后台线程，避免点击一次就同步写一次磁盘
     private static final Map<String, Integer> COUNTS = new ConcurrentHashMap<>();
     private static final Gson GSON = new Gson();
     private static boolean loaded = false;
-    // 版本号：每次记录点击后自增，搜索列表据此判断缓存是否需要重算
     private static volatile int version = 0;
     private static final ScheduledExecutorService SAVE = Executors.newSingleThreadScheduledExecutor(r -> {
         Thread t = new Thread(r, "BCD-Weights");
@@ -60,8 +56,6 @@ public final class BcdSearchWeights {
         scheduleSave();
     }
 
-    // 使用频率来源之一：玩家实际发送的指令
-    // 只统计能对上词库的第一段，避免把聊天内容与参数也灌进权重表
     public static void recordInput(String text) {
         if (!enabled() || text == null || text.isBlank()) {
             return;
@@ -81,18 +75,15 @@ public final class BcdSearchWeights {
             com.bcd.bettercommanddisplay.lexicon.LexiconEntry e =
                     com.bcd.bettercommanddisplay.lexicon.LexiconManager.lookup(key);
             if (e == null) {
-                // 词库 key 通常带前导 /，而发送前已经剥掉了斜杠
                 e = com.bcd.bettercommanddisplay.lexicon.LexiconManager.lookup("/" + key);
             }
             if (e != null) {
                 record(e.key());
             }
         } catch (Throwable ignored) {
-            // 词库尚未加载时直接跳过，不影响发送
         }
     }
 
-    // 排序权重模式：0=匹配度 1=使用频率 2=混合
     public static int mode() {
         try {
             int m = com.bcd.bettercommanddisplay.config.BcdConfig.SEARCH_WEIGHT_MODE.get();
@@ -102,7 +93,6 @@ public final class BcdSearchWeights {
         }
     }
 
-    // 连续点击只留最后一次写盘：攒 800ms 合并成一次序列化 + 原子替换
     private static void scheduleSave() {
         synchronized (COUNTS) {
             if (pendingSave != null) {
@@ -116,8 +106,6 @@ public final class BcdSearchWeights {
         if (loaded) {
             return;
         }
-        // 首次访问时若后台还没读完，直接当空权重处理，不阻塞渲染线程
-        // 下次写入前会再读一次（record 里调用 ensureLoaded，那时通常已加载完）
         if (loadStarted) {
             return;
         }
@@ -126,7 +114,6 @@ public final class BcdSearchWeights {
 
     private static volatile boolean loadStarted = false;
 
-    // 启动时异步读取权重文件，避免首次搜索时同步读盘卡渲染
     public static void preload() {
         if (loadStarted || loaded) {
             return;
@@ -155,7 +142,6 @@ public final class BcdSearchWeights {
         try {
             Path p = path();
             Files.createDirectories(p.getParent());
-            // 原子替换：权重文件高频重写，直接覆盖写一半崩溃会变成损坏 JSON
             Path tmp = p.resolveSibling(p.getFileName() + ".tmp");
             Files.writeString(tmp, GSON.toJson(COUNTS), StandardCharsets.UTF_8);
             try {

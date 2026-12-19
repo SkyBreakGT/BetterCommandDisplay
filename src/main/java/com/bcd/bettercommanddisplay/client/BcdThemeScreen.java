@@ -9,7 +9,6 @@ import net.minecraft.network.chat.Component;
 import java.util.ArrayList;
 import java.util.List;
 
-// 主题选择：内置预设排前面，packs 的 themes/*.json 排后面，点击卡片立即应用
 public class BcdThemeScreen extends Screen {
 
     private static final int CARD_W = 176;

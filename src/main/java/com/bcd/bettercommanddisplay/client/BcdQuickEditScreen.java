@@ -16,7 +16,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-// 浮动框条目右键弹出的单条释义编辑
 public class BcdQuickEditScreen extends Screen {
     private static final int W = 260;
     private static final int H = 78;
@@ -69,7 +68,6 @@ public class BcdQuickEditScreen extends Screen {
         }
         List<LexiconEntry> updated = new ArrayList<>();
         for (LexiconEntry e : f.entries()) {
-            // 重载后条目是新对象，引用比较会漏改，补上内容相等判断
             updated.add(e == entry || e.equals(entry)
                     ? new LexiconEntry(e.key(), valueBox.getValue(), e.type(), e.nbtSchema(), e.idSegments(), e.detail())
                     : e);
@@ -95,7 +93,6 @@ public class BcdQuickEditScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics g) {
-        // 浮动面板，不做全屏暗化
     }
 
     @Override

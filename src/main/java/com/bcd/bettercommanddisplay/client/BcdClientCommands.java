@@ -12,12 +12,6 @@ import net.minecraftforge.client.event.RegisterClientCommandsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-// 客户端指令（v7.0 §4.3 热重载）：/bcd reload all 热重载词库与离线包，无需重启客户端
-// 注册在客户端指令分发器上，多人服务器里也能直接用，不会向服务端发送任何包
-// 配置项由 Forge 自己的 ModConfig 热重载负责，这里只触发词库侧
-//
-// 所有读盘/装配都放到 BcdExecutors.io() 单线程池：词库解析可能读几十 MB 文件，
-// 在指令回调里同步执行会直接卡渲染线程
 @Mod.EventBusSubscriber(modid = BetterCommandDisplay.MOD_ID,
         bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public final class BcdClientCommands {
@@ -35,7 +29,6 @@ public final class BcdClientCommands {
                         .then(Commands.literal("corpus").executes(ctx -> reloadCorpus(ctx.getSource())))
                         .executes(ctx -> reloadAll(ctx.getSource())))
                 .then(Commands.literal("packs").executes(ctx -> reloadPacks(ctx.getSource())))
-                // /bcd corpus <关键词>：本地语料检索，直接输出命中的原文片段
                 .then(Commands.literal("corpus")
                         .then(Commands.argument("query", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
                                 .executes(ctx -> searchCorpus(ctx.getSource(),
@@ -72,7 +65,6 @@ public final class BcdClientCommands {
         return 1;
     }
 
-    // 全量重载：先重新装配离线包，再统一重载词库（只触发一次索引重建）
     private static int reloadAll(CommandSourceStack source) {
         source.sendSuccess(() -> Component.literal("[BCD] 正在重载词库与离线包…"), false);
         Minecraft mc = Minecraft.getInstance();
@@ -85,7 +77,6 @@ public final class BcdClientCommands {
             }
             LexiconManager.reload();
             try {
-                // 语料跟着一起重建：词库换了往往意味着配套文档也换了
                 if (com.bcd.bettercommanddisplay.config.BcdConfig.CORPUS_ENABLED.get()) {
                     com.bcd.bettercommanddisplay.corpus.BcdCorpusIndex.rebuild();
                 }
@@ -131,12 +122,10 @@ public final class BcdClientCommands {
         return 1;
     }
 
-    // 后台任务结束后回主线程提示。游戏正在关闭时 execute 会抛异常，直接忽略
     private static void notify(Minecraft mc, CommandSourceStack source, String message) {
         try {
             mc.execute(() -> source.sendSuccess(() -> Component.literal(message), false));
         } catch (Throwable ignored) {
-            // 客户端已退出，没有可提示的对象
         }
     }
 }

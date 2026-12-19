@@ -40,18 +40,18 @@
 
 ## 二、快捷键
 
-| 按键 | 作用 |
-|---|---|
-| `Tab` | 补全当前词（依次查词库、服务器指令树、中文反查） |
-| `Alt+R` | 重载词库，聊天栏提示加载条数（任意界面可用） |
-| `Alt+O` | 打开设置 |
-| `Alt+B` | 开关搜索浮动框 |
-| `Alt+G` | 开关报错浮动框 |
-| `Ctrl+C` | 复制聊天中选中的文字 |
-| 鼠标右键 | 聊天菜单 |
-| `*` 开头 | 输入 `*/tp xxx` 回车，星号被剥离，按普通聊天发送，不执行指令 |
+| 按键       | 作用                                   |
+| -------- | ------------------------------------ |
+| `Tab`    | 补全当前词（依次查词库、服务器指令树、中文反查）             |
+| `Alt+R`  | 重载词库，聊天栏提示加载条数（任意界面可用）               |
+| `Alt+O`  | 打开设置                                 |
+| `Alt+B`  | 开关搜索浮动框                              |
+| `Alt+G`  | 开关报错浮动框                              |
+| `Ctrl+C` | 复制聊天中选中的文字                           |
+| 鼠标右键     | 聊天菜单                                 |
+| `*` 开头   | 输入 `*/tp xxx` 回车，星号被剥离，按普通聊天发送，不执行指令 |
 
-按键可在「选项 → 控制 → 按键绑定」修改，分类为「更好的聊天与指令」。默认使用 `Alt`：原版冲突检测不区分修饰键，使用 `Ctrl` 会与疾跑冲突，`E`、`B` 会与背包冲突，产生冲突提示。
+按键可在「选项 → 控制 → 按键绑定」修改，分类为「更好的聊天与指令」。默认使用 `Alt`：原版冲突检测不区分修饰键，使用 `Ctrl` 会与疾跑冲突，`E`、`B` 会与背包冲突，触发冲突提示。
 
 「强制唤出聊天输入栏」默认未绑定，绑定后可在任意界面唤出聊天框。macOS 上游戏会将 `Alt` 映射为 `Option`，无需额外设置。
 
@@ -62,7 +62,7 @@
 输入指令时，输入框下方显示一行中文。例如输入 `/tp @s 100 64 200`，下方显示「传送到 @s 100 64 200」，随输入实时更新。物品、方块、实体、附魔 ID 转换为中文（`minecraft:diorite_wall` → 闪长岩墙），翻译部分以浅蓝色显示。
 
 - **原文对照**：译文前显示词库匹配到的原指令，左侧竖线由原文颜色渐变至译文颜色，从输入框延伸至译文行。屏幕过窄或原文过长时仅显示译文。
-- **匹配方式**：按空格从长到短匹配词库路径（先试 `/tp @s 100`，再试 `/tp @s`，最后 `/tp`），命中后剩余词逐个作为参数翻译。选择器、坐标、数字与词库未收录的内容保持原样。
+- **匹配方式**：按空格从长到短匹配词库路径（依次尝试 `/tp @s 100`、`/tp @s`、`/tp`），命中后剩余词逐个作为参数翻译。选择器、坐标、数字与词库未收录的内容保持原样。
 - **位置**：原版输入框紧贴屏幕底边，下方无空间，模组将整条输入栏上移一行。原版深色底栏与补全列表、报错条同步上移，各自占位，不互相遮挡。若安装其他移动输入框的聊天模组，按其位置对齐。
 - **右键菜单**：右键翻译条可运行该指令、复制到剪贴板，也可粘贴、浏览词库、打开报错面板。
 - **整行铺满**：背景从屏幕左侧铺至右侧，文字过长时截断并加省略号，不遮挡右侧按钮。
@@ -189,7 +189,7 @@
 
 ### 3.16 刷屏消息合并
 
-原版 `§k` 乱码文字内容随机且持续变化，容易刷屏。开启 `denseMerge` 后此类消息合并为一条并计数。部分服务端直接发送方块或盲文字符、不带 `§k` 标记，在不含表情符号且异常字符超过四成时按相同方式处理。
+原版 `§k` 乱码文字内容随机且持续变化，会造成刷屏。开启 `denseMerge` 后此类消息合并为一条并计数。部分服务端直接发送方块或盲文字符、不带 `§k` 标记，在不含表情符号且异常字符超过四成时按相同方式处理。
 
 ### 3.17 平台与主题
 
@@ -245,14 +245,14 @@
 ]
 ```
 
-| 字段 | 必填 | 说明 |
-|---|---|---|
-| `key` | 是 | 指令词（`/tp`）或宏（`#home`） |
-| `value` | 是 | 中文释义 |
-| `type` | 否 | `command`（默认）/ `macro` / `item` / `entity`，决定搜索分类 |
-| `cmd` | 宏必填 | 宏实际执行的指令，多条用三个竖线分隔 |
-| `nbt_schema` | 否 | NBT 结构提示，`a.b` 表示嵌套，输入到 `{` 时显示 |
-| `id_segments` | 否 | ID 分段声明，参与补全排序；不写按 `namespace:path` 处理 |
+| 字段            | 必填  | 说明                                                |
+| ------------- | --- | ------------------------------------------------- |
+| `key`         | 是   | 指令词（`/tp`）或宏（`#home`）                             |
+| `value`       | 是   | 中文释义                                              |
+| `type`        | 否   | `command`（默认）/ `macro` / `item` / `entity`，决定搜索分类 |
+| `cmd`         | 宏必填 | 宏实际执行的指令，多条用三个竖线分隔                                |
+| `nbt_schema`  | 否   | NBT 结构提示，`a.b` 表示嵌套，输入到 `{` 时显示                   |
+| `id_segments` | 否   | ID 分段声明，参与补全排序；不写按 `namespace:path` 处理            |
 
 按 `Alt+R` 重载，无需重启游戏。JSON 格式错误时不会崩溃，模组会用正则提取可恢复的条目并记录行号。原版与服务器模板在进入世界时自动生成。
 
@@ -260,44 +260,44 @@
 
 配置文件为 `config/bettercommanddisplay-client.toml`，通常通过 `Alt+O` 修改。设置界面分为翻译条、补全、搜索、复制、聊天、强制功能、词库与工具、独立开关、平台与界面几块，修改立即生效，无需重启。
 
-| 配置 | 默认 | 说明 |
-|---|---|---|
-| `enableHints` | `true` | 翻译条总开关 |
-| `barShowOriginal` | `true` | 译文前显示原指令，带渐变竖线 |
-| `barMatchInput` | `true` | 翻译条背景跟随输入栏，关闭后由 `hudAlpha` 控制 |
-| `hudAlpha` | `180` | 自定义背景不透明度（64~255） |
-| `maxSuggestions` | `8` | Tab 补全候选上限（1~16） |
-| `escapeAsterisk` | `true` | `*` 防误触转义 |
-| `copyTarget` | `2` | 复制目标：0 输入框 / 1 剪贴板 / 2 两者 |
-| `colorValue` | 绿 | 释义颜色 |
-| `clientFallback` | `true` | 服务器缺失的指令，本地词库存在时仍补全 |
-| `smartSearch` | `true` | 本地中文语义搜索，关闭后使用普通匹配 |
-| `searchClickWeight` | `true` | 点击次数多的词条优先 |
-| `suggestionGloss` | `true` | 补全列表显示释义 |
-| `showHiddenEntities` | `false` | 将 `player`、`marker` 等隐藏实体加入补全 |
-| `entityHighlight` | `true` | 输入 `type=` 时高亮对应实体 |
-| `copyKeepFormatting` | `false` | 复制时保留颜色格式（仅 16 色） |
-| `copyStripAsterisk` | `false` | 复制时去除行首 `*` |
-| `spamCollapse` | `true` | 连续重复消息合并为一条并计数 `×N` |
-| `draftPersist` | `true` | 聊天意外关闭后，重新打开可恢复未发送草稿 |
-| `inputMaxLength` | `1024` | 输入框字数上限（原版 256） |
-| `disabledLexicons` | `[]` | 不加载的词库列表 |
-| `panelAnimation` | `true` | 浮动框动画 |
-| `backgroundImage` | `false` | 浮动框使用自定义背景图 |
-| `configBgImage` | `false` | 设置界面使用自定义背景图 |
-| `configBgAlpha` | `220` | 设置界面背景不透明度（0~255） |
-| `configBgColor` | `101014` | 界面与浮动框背景底色 |
-| `configBgColor2` | 空 | 界面背景底部渐变色，空或与底色相同为纯色 |
-| `themeColor` | `60E060` | 主题色 |
-| `availYesColor` | `40E060` | 词条「可用」标记颜色 |
-| `availNoColor` | `E04040` | 词条「不可用」标记颜色 |
-| `enableSearchPanel` | `true` | 搜索浮动框总开关，按 × 关闭后写回 false |
-| `enableErrorPanel` | `true` | 报错浮动框总开关，按 × 关闭后写回 false |
-| `packsEnabled` | `true` | 自动装配 `config/bettercommanddisplay/packs/` 离线包 |
-| `lexiconUpdateUrl` | 词库站清单 | 「检查更新」拉取的清单地址，留空隐藏按钮 |
-| `uploadApiKey` | 空 | 词库站 API Key，词库编辑器「投稿」使用 |
-| `perfMode` | `0` | 性能模式：0 自动 / 1 关 / 2 强制开 |
-| `logCommandContent` | `false` | 日志记录完整指令，默认仅记录开头与长度 |
+| 配置                   | 默认       | 说明                                            |
+| -------------------- | -------- | --------------------------------------------- |
+| `enableHints`        | `true`   | 翻译条总开关                                        |
+| `barShowOriginal`    | `true`   | 译文前显示原指令，带渐变竖线                                |
+| `barMatchInput`      | `true`   | 翻译条背景跟随输入栏，关闭后由 `hudAlpha` 控制                 |
+| `hudAlpha`           | `180`    | 自定义背景不透明度（64~255）                             |
+| `maxSuggestions`     | `8`      | Tab 补全候选上限（1~16）                              |
+| `escapeAsterisk`     | `true`   | `*` 防误触转义                                     |
+| `copyTarget`         | `2`      | 复制目标：0 输入框 / 1 剪贴板 / 2 两者                     |
+| `colorValue`         | 绿        | 释义颜色                                          |
+| `clientFallback`     | `true`   | 服务器缺失的指令，本地词库存在时仍补全                           |
+| `smartSearch`        | `true`   | 本地中文语义搜索，关闭后使用普通匹配                            |
+| `searchClickWeight`  | `true`   | 点击次数多的词条优先                                    |
+| `suggestionGloss`    | `true`   | 补全列表显示释义                                      |
+| `showHiddenEntities` | `false`  | 将 `player`、`marker` 等隐藏实体加入补全                 |
+| `entityHighlight`    | `true`   | 输入 `type=` 时高亮对应实体                            |
+| `copyKeepFormatting` | `false`  | 复制时保留颜色格式（仅 16 色）                             |
+| `copyStripAsterisk`  | `false`  | 复制时去除行首 `*`                                   |
+| `spamCollapse`       | `true`   | 连续重复消息合并为一条并计数 `×N`                           |
+| `draftPersist`       | `true`   | 聊天意外关闭后，重新打开可恢复未发送草稿                          |
+| `inputMaxLength`     | `1024`   | 输入框字数上限（原版 256）                               |
+| `disabledLexicons`   | `[]`     | 不加载的词库列表                                      |
+| `panelAnimation`     | `true`   | 浮动框动画                                         |
+| `backgroundImage`    | `false`  | 浮动框使用自定义背景图                                   |
+| `configBgImage`      | `false`  | 设置界面使用自定义背景图                                  |
+| `configBgAlpha`      | `220`    | 设置界面背景不透明度（0~255）                             |
+| `configBgColor`      | `101014` | 界面与浮动框背景底色                                    |
+| `configBgColor2`     | 空        | 界面背景底部渐变色，空或与底色相同为纯色                          |
+| `themeColor`         | `60E060` | 主题色                                           |
+| `availYesColor`      | `40E060` | 词条「可用」标记颜色                                    |
+| `availNoColor`       | `E04040` | 词条「不可用」标记颜色                                   |
+| `enableSearchPanel`  | `true`   | 搜索浮动框总开关，按 × 关闭后写回 false                      |
+| `enableErrorPanel`   | `true`   | 报错浮动框总开关，按 × 关闭后写回 false                      |
+| `packsEnabled`       | `true`   | 自动装配 `config/bettercommanddisplay/packs/` 离线包 |
+| `lexiconUpdateUrl`   | 词库站清单    | 「检查更新」拉取的清单地址，留空隐藏按钮                          |
+| `uploadApiKey`       | 空        | 词库站 API Key，词库编辑器「投稿」使用                       |
+| `perfMode`           | `0`      | 性能模式：0 自动 / 1 关 / 2 强制开                       |
+| `logCommandContent`  | `false`  | 日志记录完整指令，默认仅记录开头与长度                           |
 
 ## 六、补全机制
 

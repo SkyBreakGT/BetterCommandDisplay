@@ -1,7 +1,5 @@
 package com.bcd.bettercommanddisplay.client;
 
-// 轻量语言检测：按字符区段统计占比，够用于「聊天翻译」判断源语言，不引入任何外部依赖
-// 返回 ISO 639-1 两位码；认不出时返回 "other"（此时不翻译，避免把未知语言送进模型）
 public final class BcdLangDetect {
     private BcdLangDetect() {
     }
@@ -51,11 +49,9 @@ public final class BcdLangDetect {
                 }
             }
         }
-        // 少于 2 个有效字符时不做判断，避免 "ok"/"?" 这类短文本误导
         if (meaningful < 2) {
             return OTHER;
         }
-        // 假名优先：日语里汉字占比很高，只有先看假名才能把日文从中文里分出来
         if (kana > 0) {
             return "ja";
         }
@@ -77,7 +73,6 @@ public final class BcdLangDetect {
         return OTHER;
     }
 
-    // 规范化用户配置：接受 zh / zh_cn / zh-CN / chinese 之类的写法，统一成两位码
     public static String normalize(String code) {
         if (code == null) {
             return AUTO;

@@ -16,8 +16,6 @@ import org.slf4j.Logger;
 
 import java.nio.charset.StandardCharsets;
 
-// BetterCommandDisplay 的服务端配套模组：玩家登录时把服务器词库 JSON 原文推给客户端。
-// 通道名、协议版本、消息索引必须和客户端主模组（BcdNetwork）完全一致
 @Mod(BcdLexiconServer.MOD_ID)
 public class BcdLexiconServer {
     public static final String MOD_ID = "bcd_lexicon_server";
@@ -34,7 +32,6 @@ public class BcdLexiconServer {
 
     public BcdLexiconServer() {
         ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, ServerConfig.SPEC);
-        // 只发包不收包：encoder 用和服务端一致的写串格式，decoder/handler 仅为满足注册
         CHANNEL.registerMessage(0, String.class,
                 (String s, FriendlyByteBuf buf) -> buf.writeUtf(s, MAX_BYTES),
                 buf -> buf.readUtf(MAX_BYTES),

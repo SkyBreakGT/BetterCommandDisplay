@@ -27,19 +27,13 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
 
-// 词库更新：拉清单对比本地版本，下载后校验 SHA-256 并重载
-// 只在玩家点「检查更新」时联网，不后台轮询
-// 清单格式见 docs/词库站API对接.md
 public final class BcdLexiconUpdater {
-    // 与 LexiconLoader 一致，单文件上限 32 MiB
     private static final long MAX_FILE_BYTES = 32L * 1024 * 1024;
     private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(10);
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(30);
-    // 每次 new 会泄漏线程池，HttpClient 不自动 close
     private static final HttpClient HTTP = HttpClient.newBuilder()
             .connectTimeout(CONNECT_TIMEOUT)
             .build();
-    // 304 时复用上次清单正文
     private static volatile String manifestUrl;
     private static volatile String manifestEtag;
     private static volatile String manifestBody;
@@ -50,7 +44,6 @@ public final class BcdLexiconUpdater {
             return localVersion == null || !localVersion.equals(remoteVersion);
         }
 
-        // 多风格带上 /style，避免两条同名提示分不清
         public String label() {
             return style == null || style.isBlank() ? modId : modId + "/" + style;
         }
@@ -62,7 +55,6 @@ public final class BcdLexiconUpdater {
     private BcdLexiconUpdater() {
     }
 
-    // 网络异常抛给调用方处理
     public static List<UpdateItem> checkForUpdates() throws Exception {
         String url = BcdConfig.LEXICON_UPDATE_URL.get();
         if (url == null || url.isBlank()) {
@@ -115,7 +107,6 @@ public final class BcdLexiconUpdater {
                         continue;
                     }
                 }
-                // 越界防护复用 sourceFileOf
                 Path dest = LexiconManager.sourceFileOf(item.modId(), item.style());
                 if (dest == null) {
                     Files.deleteIfExists(tmp);
@@ -172,19 +163,16 @@ public final class BcdLexiconUpdater {
                     out.put(fileKey(f.modId(), f.style()), f.modVersion());
                 }
             } catch (Exception e) {
-                // 读不出版本的文件当作需要更新
             }
         }
         return out;
     }
 
-    // 同 modId 不同风格各自独立，避免互相覆盖
     private static String fileKey(String modId, String style) {
         String st = style == null ? "" : style.trim();
         return modId.toLowerCase(Locale.ROOT) + "@" + st.toLowerCase(Locale.ROOT);
     }
 
-    // 首次请求记 ETag，之后带 If-None-Match
     private static String fetchManifest(String url) throws Exception {
         boolean sameUrl = url.equals(manifestUrl);
         HttpRequest.Builder b = HttpRequest.newBuilder()

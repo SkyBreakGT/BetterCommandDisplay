@@ -12,21 +12,14 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-// 语料检索索引（v7.0 §3.1 RAG 的本地检索部分）
-// 倒排索引 + BM25-lite 打分：中文按 2-gram、英文/数字按整词切分，
-// 标题命中额外加权。纯内存计算，单次查询在毫秒级，不联网、不阻塞渲染线程
-//
-// 向量重排（Embedding）是可选增强，由扩展包提供；没装扩展时这里的纯关键词检索仍然可用
 public final class BcdCorpusIndex {
 
     private static final Pattern TOKEN = Pattern.compile("[\\p{IsHan}\\p{L}\\p{N}_]+");
     private static final double K1 = 1.2;
     private static final double B = 0.75;
-    // 标题命中的额外权重倍数：章节名往往就是用户要找的东西
     private static final double HEADING_BOOST = 3.0;
     private static volatile Index current = Index.EMPTY;
     private static volatile boolean loading;
-    // 向量缓存：与 current.chunks 按索引对齐；null 表示尚未就绪，检索退回纯 BM25
     private static volatile float[][] vectors;
     private static volatile String pendingQuery;
     private static final int QUERY_CACHE_SIZE = 8;
@@ -34,7 +27,7 @@ public final class BcdCorpusIndex {
             new java.util.LinkedHashMap<>(16, 0.75f, true);
     private static final java.util.concurrent.atomic.AtomicBoolean VECTOR_PENDING =
             new java.util.concurrent.atomic.AtomicBoolean();
-    private static final int VECTOR_MAGIC = 0x42434456; // "BCDV"
+    private static final int VECTOR_MAGIC = 0x42434456;
     private static final int VECTOR_VERSION = 1;
     private static final int MAX_DIM = 4096;
     private static final java.nio.file.Path VECTOR_FILE =
@@ -54,7 +47,6 @@ public final class BcdCorpusIndex {
         return !current.chunks.isEmpty();
     }
 
-    // 后台重建：语料解析是磁盘活，交给统一 IO 线程池
     public static void rebuildAsync() {
         if (loading) {
             return;
@@ -78,7 +70,6 @@ public final class BcdCorpusIndex {
         long start = System.currentTimeMillis();
         List<BcdCorpusChunk> chunks = BcdCorpusLoader.loadAll();
         current = build(chunks);
-        // 索引换了：旧向量立即失效，避免用错位的向量参与打分
         vectors = null;
         synchronized (QUERY_CACHE) {
             QUERY_CACHE.clear();
@@ -94,10 +85,7 @@ public final class BcdCorpusIndex {
         if (query == null || query.isBlank() || limit <= 0) {
             return List.of();
         }
-        // 先取一次索引快照：BM25 候选与向量数组必须来自同一份快照，
-        // 否则重建瞬间会出现候选来自新索引、向量来自旧索引的错位
         Index idx = current;
-        // 先用 BM25 取候选：向量重排只在这批候选里做，避免对全库算余弦
         List<Hit> base = searchKeyword(idx, query, Math.max(limit * 5, limit));
         float[][] vec = vectors;
         com.bcd.bettercommanddisplay.api.BcdEmbeddingProvider provider =
@@ -108,8 +96,6 @@ public final class BcdCorpusIndex {
         }
         float[] qv = queryVector(query);
         if (qv == null) {
-            // 向量还没算好（首查或刚重建）：本次先返回关键词结果
-            // 若模型此刻才加载完成，这里顺手补一次向量构建，实现自动重试
             if (vectors == null && provider.available()) {
                 buildVectorsAsync(idx.chunks);
             }
@@ -136,8 +122,6 @@ public final class BcdCorpusIndex {
         return list.size() > limit ? List.copyOf(list.subList(0, limit)) : List.copyOf(list);
     }
 
-    // 纯关键词检索（BM25-lite），也是向量重排的候选来源
-    // idx 由调用方传入，保证与向量数组来自同一份索引快照
     private static List<Hit> searchKeyword(Index idx, String query, int limit) {
         if (idx.chunks.isEmpty() || query == null || query.isBlank() || limit <= 0) {
             return List.of();
@@ -161,7 +145,6 @@ public final class BcdCorpusIndex {
                 int tf = post[i + 1];
                 double norm = 1.0 - B + B * (idx.lengths[id] / idx.avgLen);
                 double s = idf * (tf * (K1 + 1.0)) / (tf + K1 * norm);
-                // 标题包含该词时加权，帮助「只记得章节名」的查询
                 if (idx.headings[id].contains(token)) {
                     s += idf * HEADING_BOOST;
                 }
@@ -182,17 +165,12 @@ public final class BcdCorpusIndex {
         return out.size() > limit ? List.copyOf(out.subList(0, limit)) : List.copyOf(out);
     }
 
-    // ── 向量重排（可选扩展） ──
-
-    // 后台为每个分块算向量：先尝试读磁盘缓存（按分块内容指纹校验），
-    // 缓存命中就直接用，否则逐块推理并回写。全程不阻塞渲染线程
     private static void buildVectorsAsync(List<BcdCorpusChunk> chunks) {
         com.bcd.bettercommanddisplay.api.BcdEmbeddingProvider provider =
                 com.bcd.bettercommanddisplay.api.BcdApi.embeddingProvider();
         if (provider == null || !provider.available()) {
             return;
         }
-        // 并发保护：搜索线程可能同时触发补建，只允许一个任务在跑
         if (!VECTOR_PENDING.compareAndSet(false, true)) {
             return;
         }
@@ -227,7 +205,6 @@ public final class BcdCorpusIndex {
             }
             float[][] out = new float[chunks.size()][];
             for (int i = 0; i < chunks.size(); i++) {
-                // 索引在计算期间被重建：放弃本次结果，避免写入错位向量
                 if (current.chunks != chunks) {
                     return;
                 }
@@ -248,8 +225,6 @@ public final class BcdCorpusIndex {
         }
     }
 
-    // 查询向量：缓存命中就直接用于重排；未命中则调度后台计算，本次先返回关键词结果
-    // 这样输入过程永远不阻塞渲染帧
     private static float[] queryVector(String query) {
         synchronized (QUERY_CACHE) {
             float[] v = QUERY_CACHE.get(query);
@@ -259,8 +234,6 @@ public final class BcdCorpusIndex {
         }
         com.bcd.bettercommanddisplay.api.BcdEmbeddingProvider provider =
                 com.bcd.bettercommanddisplay.api.BcdApi.embeddingProvider();
-        // 模型没就绪时不占用 pendingQuery：否则模型后来加载完成，这条 query 会被
-        // 永久判定为「正在计算」，再也拿不到向量
         if (provider == null || !provider.available()) {
             return null;
         }
@@ -285,9 +258,7 @@ public final class BcdCorpusIndex {
                     }
                 }
             } catch (Throwable ignored) {
-                // 查询向量失败只影响本次重排
             } finally {
-                // 任务结束后释放占位：成功时缓存已命中，失败时允许下次重试
                 if (query.equals(pendingQuery)) {
                     pendingQuery = null;
                 }
@@ -314,8 +285,6 @@ public final class BcdCorpusIndex {
         return dot / (Math.sqrt(na) * Math.sqrt(nb));
     }
 
-    // 分块内容指纹：块数、每块文本与标题的 hash 按顺序混入
-    // 任一块内容变化都会改变指纹，从而让旧向量缓存失效
     private static long fingerprint(List<BcdCorpusChunk> chunks) {
         long fp = 1125899906842597L;
         for (BcdCorpusChunk c : chunks) {
@@ -351,7 +320,6 @@ public final class BcdCorpusIndex {
             }
             return out;
         } catch (Throwable t) {
-            // 缓存损坏时按未命中处理，下次重新计算
             return null;
         }
     }
@@ -373,7 +341,6 @@ public final class BcdCorpusIndex {
                     }
                 }
             }
-            // 原子替换：写入中途崩溃不会留下半个缓存文件
             java.nio.file.Files.move(tmp, VECTOR_FILE,
                     java.nio.file.StandardCopyOption.REPLACE_EXISTING,
                     java.nio.file.StandardCopyOption.ATOMIC_MOVE);
@@ -382,12 +349,9 @@ public final class BcdCorpusIndex {
         }
     }
 
-    // ── 索引结构 ──
-
     private static final class Index {
         static final Index EMPTY = new Index(List.of(), Map.of(), new int[0], new String[0], 1.0);
         final List<BcdCorpusChunk> chunks;
-        // token → [chunkId, tf, chunkId, tf, ...]
         final Map<String, int[]> postings;
         final int[] lengths;
         final String[] headings;
@@ -436,7 +400,6 @@ public final class BcdCorpusIndex {
         return new Index(List.copyOf(chunks), Map.copyOf(postings), lengths, headings, avg);
     }
 
-    // 中文 2-gram + 英文整词；单字中文保留（如「剑」）
     static List<String> tokenize(String text) {
         List<String> out = new ArrayList<>();
         if (text == null || text.isEmpty()) {
@@ -465,7 +428,6 @@ public final class BcdCorpusIndex {
         return Character.UnicodeScript.of(c) == Character.UnicodeScript.HAN;
     }
 
-    // 构建期用的可变 int 列表，避免为每个 token 建 ArrayList<Integer>
     private static final class IntList {
         private int[] a = new int[8];
         private int n;

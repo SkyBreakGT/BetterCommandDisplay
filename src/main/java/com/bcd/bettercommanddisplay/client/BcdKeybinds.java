@@ -24,13 +24,10 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.lwjgl.glfw.GLFW;
 
-// 快捷键都注册在原版"选项→控制→按键绑定"里，玩家可自行改键
 @Mod.EventBusSubscriber(modid = BetterCommandDisplay.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class BcdKeybinds {
     private static final String CATEGORY = "key.categories.bcd";
 
-    // 默认修饰键用 Alt：原版冲突检测只比主键位、不看修饰键，Ctrl 会被判成与疾跑冲突、E 与物品栏冲突，
-    // 按键绑定界面整排标红。Alt+R/O/G/B 与原版默认键位没有重叠，E 换成 G 也是为此
     public static final KeyMapping RELOAD = new KeyMapping("key.bcd.reload", KeyConflictContext.UNIVERSAL,
             KeyModifier.ALT, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, CATEGORY);
     public static final KeyMapping SETTINGS = new KeyMapping("key.bcd.settings", KeyConflictContext.UNIVERSAL,
@@ -39,23 +36,50 @@ public final class BcdKeybinds {
             KeyModifier.ALT, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, CATEGORY);
     public static final KeyMapping TOGGLE_SEARCH = new KeyMapping("key.bcd.toggle_search", KeyConflictContext.UNIVERSAL,
             KeyModifier.ALT, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, CATEGORY);
-    // 强制唤出聊天输入栏：默认未绑定；无论当前在哪个界面都直接顶掉，优先级最高
     public static final KeyMapping FORCE_CHAT = new KeyMapping("key.bcd.force_chat", KeyConflictContext.UNIVERSAL,
             KeyModifier.NONE, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, CATEGORY);
-    // 指令文本化：把聊天框当前内容转成可点击的富文本发到本地聊天，点击可重新填入输入框
     public static final KeyMapping TEXTIFY = new KeyMapping("key.bcd.textify", KeyConflictContext.UNIVERSAL,
             KeyModifier.ALT, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_T, CATEGORY);
-    // 宏列表：新建/删除/执行/重命名（列表内 F2 重命名）
     public static final KeyMapping MACROS = new KeyMapping("key.bcd.macros", KeyConflictContext.UNIVERSAL,
             KeyModifier.ALT, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_M, CATEGORY);
 
     private BcdKeybinds() {
     }
 
-    // 原版 matches 只比主键位、不看修饰键，聊天里打 r/o/e/b 就会触发快捷键
-    // isActiveAndMatches 会按 KeyConflictContext 校验修饰键是否真的按着
     public static boolean triggered(KeyMapping mapping, int keyCode, int scanCode) {
         return mapping.isActiveAndMatches(InputConstants.getKey(keyCode, scanCode));
+    }
+
+    private static final KeyMapping[] HOTKEYS = {
+            RELOAD, SETTINGS, TOGGLE_ERROR, TOGGLE_SEARCH, FORCE_CHAT, TEXTIFY, MACROS
+    };
+
+    public static boolean swallowHotkeyChar(char c) {
+        int code = Character.toUpperCase(c);
+        if (code >= 0xFF21 && code <= 0xFF3A) {
+            code -= 0xFEE0;
+        }
+        if (code < GLFW.GLFW_KEY_A || code > GLFW.GLFW_KEY_Z) {
+            return false;
+        }
+        boolean ctrl = Screen.hasControlDown();
+        boolean shift = Screen.hasShiftDown();
+        boolean alt = Screen.hasAltDown();
+        for (KeyMapping mapping : HOTKEYS) {
+            if (mapping.getKey().getType() != InputConstants.Type.KEYSYM
+                    || mapping.getKey().getValue() != code) {
+                continue;
+            }
+            KeyModifier mod = mapping.getKeyModifier();
+            boolean active = mod == KeyModifier.ALT ? alt
+                    : mod == KeyModifier.CONTROL ? ctrl
+                    : mod == KeyModifier.SHIFT ? shift
+                    : !ctrl && !shift && !alt;
+            if (active) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @SubscribeEvent
@@ -74,12 +98,8 @@ public final class BcdKeybinds {
         if (mc.player == null) {
             return;
         }
-        // 先清掉当前界面再开聊天：部分模组会在自己的 Screen 里拦截 setScreen，
-        // 先置 null 让清理逻辑跑完再挂载 ChatScreen，能多绕过一层禁用
-        // 记录来源界面：从设置/词库页面强制唤出时，关闭聊天回到原页面而不是直接回游戏
         Screen prev = mc.screen;
         Screen back = prev instanceof ChatScreen ? null : prev;
-        // 可配置直接以 / 开头（命令模式），便于唤出后立即输指令
         String initial = BcdConfig.FORCE_CHAT_COMMAND.get() ? "/" : "";
         try {
             mc.setScreen(null);
@@ -90,7 +110,6 @@ public final class BcdKeybinds {
         }
     }
 
-    // 运行时触发：无界面时走每帧轮询；有界面时走界面按键前置事件（最高优先级，直接顶掉当前界面）
     @Mod.EventBusSubscriber(modid = BetterCommandDisplay.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
     public static final class Runtime {
         private static boolean migrated = false;
@@ -98,8 +117,6 @@ public final class BcdKeybinds {
         private Runtime() {
         }
 
-        // 旧版默认是 Ctrl+R/O/E/B，options.txt 里已存着这四组值，改默认值对老玩家不生效
-        // 只在"仍是旧的默认键"时迁移一次，玩家自己改过的键不动
         private static void migrateOldDefaults() {
             migrated = true;
             remapIfDefault(RELOAD, GLFW.GLFW_KEY_R, GLFW.GLFW_KEY_R);
@@ -130,7 +147,6 @@ public final class BcdKeybinds {
                 while (FORCE_CHAT.consumeClick()) {
                     openChat();
                 }
-                // 无界面（正常游玩）时 Alt+O 直接打开设置；有界面时由 ScreenEvent 处理，避免重复打开
                 while (SETTINGS.consumeClick()) {
                     Minecraft mc = Minecraft.getInstance();
                     if (mc.screen == null && mc.player != null) {
@@ -144,18 +160,15 @@ public final class BcdKeybinds {
                     }
                 }
             } catch (Throwable ignored) {
-                // 快捷键处理是增强功能，任何异常都不能影响主循环
             }
         }
 
         @SubscribeEvent
         public static void onScreenKey(ScreenEvent.KeyPressed.Pre event) {
-            // 词库和界面无关，任何界面都能重载（设置界面顶部也提示 Alt+R）
             if (triggered(RELOAD, event.getKeyCode(), event.getScanCode())) {
                 BetterCommandDisplay.LOGGER.info("[BCD] 快捷键：重载词库（界面 {}）",
                         Minecraft.getInstance().screen == null ? "无"
                                 : Minecraft.getInstance().screen.getClass().getSimpleName());
-                // 解析词库是磁盘活，后台线程执行，别让主线程卡这一下
                 Thread t = new Thread(() -> {
                     LexiconManager.reload();
                     int count = LexiconManager.snapshot().size();
@@ -172,7 +185,6 @@ public final class BcdKeybinds {
                 event.setCanceled(true);
                 return;
             }
-            // 设置界面任意界面可用：把当前界面记为来源，完成/ESC 后原样返回
             if (triggered(SETTINGS, event.getKeyCode(), event.getScanCode())) {
                 Minecraft mc = Minecraft.getInstance();
                 if (!(mc.screen instanceof BcdConfigScreen)) {
@@ -188,7 +200,6 @@ public final class BcdKeybinds {
                 event.setCanceled(true);
                 return;
             }
-            // 宏列表：任何界面都能打开，关闭后回到来源界面
             if (triggered(MACROS, event.getKeyCode(), event.getScanCode())) {
                 Minecraft mc = Minecraft.getInstance();
                 if (!(mc.screen instanceof BcdMacroScreen)) {
@@ -197,8 +208,6 @@ public final class BcdKeybinds {
                 event.setCanceled(true);
                 return;
             }
-            // 指令文本化：把聊天框当前内容转成可点击的富文本发到本地聊天（不发给服务器），
-            // 点击该文本会用 SUGGEST_COMMAND 把内容重新填回输入框，方便在多人聊天里分享指令
             if (triggered(TEXTIFY, event.getKeyCode(), event.getScanCode())) {
                 Minecraft mc = Minecraft.getInstance();
                 if (mc.screen instanceof ChatScreenAccessor a) {

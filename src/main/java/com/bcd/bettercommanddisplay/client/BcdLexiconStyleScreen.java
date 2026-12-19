@@ -16,11 +16,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-// 自定义词库子页面：给同一模组挑风格词库，并允许把单条指令映射到别的词库
 public class BcdLexiconStyleScreen extends Screen {
     private static final int ROW = 18;
     private final Screen parent;
-    // mod_id -> 该模组可用的风格列表（首位是默认版本）
     private final Map<String, List<LexiconLoader.LexiconFile>> variants = new LinkedHashMap<>();
     private final List<String> modIds = new ArrayList<>();
     private final List<String> overrides = new ArrayList<>();
@@ -67,7 +65,6 @@ public class BcdLexiconStyleScreen extends Screen {
         }).bounds(listX, this.height - 38, 310, 18).build());
     }
 
-    // 当前给该 mod_id 选中的风格；未配置返回 ""
     private String currentStyle(String modId) {
         for (String s : safeStyles()) {
             int eq = s.indexOf('=');
@@ -86,7 +83,6 @@ public class BcdLexiconStyleScreen extends Screen {
         }
     }
 
-    // 点一行：在"默认 → 各风格 → 回到默认"之间循环
     private void cycleStyle(String modId) {
         List<LexiconLoader.LexiconFile> list = variants.get(modId);
         if (list == null || list.isEmpty()) {
@@ -190,7 +186,6 @@ public class BcdLexiconStyleScreen extends Screen {
                     chosen.isEmpty() ? 0x909090 : 0x60E060, false);
         }
 
-        // 指令映射区：列在列表下方的输入框上方
         int oy = this.height - 88;
         g.drawString(BcdFont.get(), BcdTextCache.get("screen.bcd.style.override_title"),
                 listX, oy, 0xFFFF55, false);
@@ -215,7 +210,6 @@ public class BcdLexiconStyleScreen extends Screen {
         if (button != 0) {
             return false;
         }
-        // 列表行：循环切换风格
         if (mouseX >= listX && mouseX <= listX + listW && mouseY >= listY && mouseY < listY + listH) {
             int idx = (int) ((mouseY - listY) / ROW) + scroll;
             if (idx >= 0 && idx < modIds.size()) {
@@ -223,7 +217,6 @@ public class BcdLexiconStyleScreen extends Screen {
                 return true;
             }
         }
-        // 映射行：点一下删掉
         int oy = this.height - 88;
         if (mouseY >= oy - 2 && mouseY <= oy + 10 && mouseX >= listX + 80) {
             if (!overrides.isEmpty()) {

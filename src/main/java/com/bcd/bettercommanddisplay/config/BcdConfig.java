@@ -5,9 +5,7 @@ import net.minecraftforge.common.ForgeConfigSpec;
 public final class BcdConfig {
     public static final ForgeConfigSpec SPEC;
     public static final ForgeConfigSpec.BooleanValue ENABLE_HINTS;
-    // 翻译条是否在译文前显示原文指令（/tp ─ 传送到）
     public static final ForgeConfigSpec.BooleanValue BAR_SHOW_ORIGINAL;
-    // 翻译条背景是否跟随原版聊天输入栏
     public static final ForgeConfigSpec.BooleanValue BAR_MATCH_INPUT;
     public static final ForgeConfigSpec.IntValue HUD_ALPHA;
     public static final ForgeConfigSpec.IntValue MAX_SUGGESTIONS;
@@ -17,7 +15,6 @@ public final class BcdConfig {
     public static final ForgeConfigSpec.BooleanValue CLIENT_FALLBACK;
     public static final ForgeConfigSpec.BooleanValue SMART_SEARCH;
     public static final ForgeConfigSpec.BooleanValue SEARCH_CLICK_WEIGHT;
-    // 搜索权重模式：0=按匹配度 1=按使用频率 2=混合（默认）
     public static final ForgeConfigSpec.IntValue SEARCH_WEIGHT_MODE;
     public static final ForgeConfigSpec.BooleanValue SUGGESTION_GLOSS;
     public static final ForgeConfigSpec.BooleanValue COPY_KEEP_FORMATTING;
@@ -29,7 +26,6 @@ public final class BcdConfig {
     public static final ForgeConfigSpec.BooleanValue PANEL_ANIMATION;
     public static final ForgeConfigSpec.BooleanValue BACKGROUND_IMAGE;
     public static final ForgeConfigSpec.IntValue PERF_MODE;
-    // 各功能独立开关
     public static final ForgeConfigSpec.BooleanValue ENABLE_SEARCH_PANEL;
     public static final ForgeConfigSpec.BooleanValue ENABLE_ERROR_PANEL;
     public static final ForgeConfigSpec.BooleanValue LIVE_SYNTAX_CHECK;
@@ -39,66 +35,38 @@ public final class BcdConfig {
     public static final ForgeConfigSpec.BooleanValue CONTEXT_MENU;
     public static final ForgeConfigSpec.BooleanValue TAB_COMPLETE;
     public static final ForgeConfigSpec.BooleanValue INPUT_LIFT;
-    // 可用/不可用标记配色（独立于主题色，固定绿/红，可单独改）
     public static final ForgeConfigSpec.ConfigValue<String> AVAIL_YES_COLOR;
     public static final ForgeConfigSpec.ConfigValue<String> AVAIL_NO_COLOR;
-    // 强制功能（默认关）：强制唤出聊天、强制发送（指令与聊天）绕过其它模组拦截
     public static final ForgeConfigSpec.BooleanValue FORCE_EXECUTE;
-    // 强制唤出聊天时是否直接以 / 开头（命令模式）
     public static final ForgeConfigSpec.BooleanValue FORCE_CHAT_COMMAND;
-    // 指令补全：把服务端指令树不提示的隐藏实体 ID 也并入建议列表
     public static final ForgeConfigSpec.BooleanValue SHOW_HIDDEN_ENTITIES;
-    // 筛选器实体高亮：输入含 type= 的选择器时给匹配实体画发光轮廓（光灵箭效果）
     public static final ForgeConfigSpec.BooleanValue ENTITY_HIGHLIGHT;
-    // 聊天翻译模式：0=关闭 1=仅他人·保留原文 2=仅他人·替换原文 3=仅自己·发出译文
     public static final ForgeConfigSpec.IntValue CHAT_TRANSLATE_MODE;
-    // 源语言：auto=本地检测，或 zh/en/ja/ko/ru/ar…（手动指定同语言即允许中译中）
     public static final ForgeConfigSpec.ConfigValue<String> CHAT_TRANSLATE_FROM;
-    // 目标语言
     public static final ForgeConfigSpec.ConfigValue<String> CHAT_TRANSLATE_TO;
-    // 高密度乱码消息合并
     public static final ForgeConfigSpec.BooleanValue DENSE_MERGE;
     public static final ForgeConfigSpec.BooleanValue DENSE_SHOW_RAW;
-    // 平台：0=自动 1=强制 PC 2=强制安卓（触摸操作）
     public static final ForgeConfigSpec.IntValue PLATFORM_MODE;
-    // 配置界面背景
     public static final ForgeConfigSpec.IntValue CONFIG_BG_ALPHA;
     public static final ForgeConfigSpec.BooleanValue CONFIG_BG_IMAGE;
     public static final ForgeConfigSpec.ConfigValue<String> CONFIG_BG_COLOR;
     public static final ForgeConfigSpec.ConfigValue<String> CONFIG_BG_COLOR2;
-    // 主题色（图形取色器写入）
     public static final ForgeConfigSpec.ConfigValue<String> THEME_COLOR;
-    // 词库风格选择：每项 "mod_id=风格标签"，同名模组有多个风格词库时决定加载哪一个
     public static final ForgeConfigSpec.ConfigValue<java.util.List<? extends String>> LEXICON_STYLE;
-    // 命令日志脱敏：默认只记根节点与长度，不把 /login 密码、坐标、NBT 原文写进 latest.log
     public static final ForgeConfigSpec.BooleanValue LOG_COMMAND_CONTENT;
-    // 单指令跨词库映射：每项 "指令=mod_id"，让这条指令改用另一个词库里的释义
     public static final ForgeConfigSpec.ConfigValue<java.util.List<? extends String>> COMMAND_OVERRIDE;
-    // 词库更新清单 URL：配置后可在词库加载页一键检查并下载新版词库；留空则不提供更新功能
     public static final ForgeConfigSpec.ConfigValue<String> LEXICON_UPDATE_URL;
     public static final ForgeConfigSpec.ConfigValue<String> UPLOAD_API_KEY;
-    // 字体选择：default=原版默认字体；uniform=原版 Unicode 统一字体（中文更平滑）
-    // 也可填自定义资源地址，如 "minecraft:alt" 或资源包提供的 "somenamespace:myfont"
     public static final ForgeConfigSpec.ConfigValue<String> FONT_LOCATION;
-    // 渲染管线替换类模组兼容开关：检测到 Sodium/Rubidium/VulkanMod 时自动退回保守渲染
     public static final ForgeConfigSpec.BooleanValue COMPAT_RENDER_SAFE;
-    // bcd-pack 离线包：启动时扫描 config/bettercommanddisplay/packs/*.zip 自动装配词库
     public static final ForgeConfigSpec.BooleanValue PACKS_ENABLED;
-    // 全局 TTS 播报：调用系统语音引擎朗读高优聊天消息（默认关，纯本地不联网）
     public static final ForgeConfigSpec.BooleanValue TTS_ENABLED;
-    // 语速：-10~10，0 为系统默认
     public static final ForgeConfigSpec.IntValue TTS_RATE;
-    // 只播报命中关键词的消息；留空表示播报所有满足长度条件的消息
     public static final ForgeConfigSpec.ConfigValue<java.util.List<? extends String>> TTS_KEYWORDS;
-    // 只播报包含自己名字（@我）的消息
     public static final ForgeConfigSpec.BooleanValue TTS_MENTION_ONLY;
-    // 播报长度上限：过长的消息不朗读，避免刷屏时语音排长队
     public static final ForgeConfigSpec.IntValue TTS_MAX_LENGTH;
-    // 沉浸式专注模式：Ctrl+Enter 呼出半屏多行编辑器，长指令与 NBT 分多行写完再压缩发送
     public static final ForgeConfigSpec.BooleanValue ZEN_MODE;
-    // 语料检索：加载 config/bettercommanddisplay/corpus/ 下的 Wiki/说明文档并分块索引
     public static final ForgeConfigSpec.BooleanValue CORPUS_ENABLED;
-    // 拓展包总开关：关掉后所有拓展包（LLM/翻译/语义搜索/第三方搜索与参数提供者）立即停止工作
     public static final ForgeConfigSpec.BooleanValue ADDONS_ENABLED;
 
     static {

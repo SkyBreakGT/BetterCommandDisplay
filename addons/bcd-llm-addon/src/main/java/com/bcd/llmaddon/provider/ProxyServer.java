@@ -30,17 +30,6 @@ import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-// 本地中转/代理（默认关闭，只监听 127.0.0.1）。
-// 作用：把其它模组/工具使用的「统一格式」请求映射到当前配置的任意服务商，
-// 上游是 OpenAI 兼容还是 Anthropic 由 ChatRouter 适配，调用方不需要知道差异。
-// 支持的能力：
-//   POST /v1/chat/completions  对话（统一 OpenAI 请求体）
-//   POST /v1/translate         翻译（返回统一 JSON）
-//   POST /v1/images/generations 图像生成（透传到配置的能力路径）
-//   POST /v1/audio/transcriptions 语音识别（透传）
-//   POST /v1/audio/speech      语音朗读（透传）
-//   GET  /v1/models            当前路由链
-// 安全：仅回环地址；可选 Bearer token；请求体上限 2MB；上游 60 秒超时。
 public final class ProxyServer {
 
     private static final Logger LOG = LoggerFactory.getLogger("BCD-LLM");
@@ -80,7 +69,6 @@ public final class ProxyServer {
         return running() ? "运行中 · 127.0.0.1:" + boundPort : "已停止";
     }
 
-    // 启动/停止切换，供设置界面按钮与 /bcdllm proxy 使用
     public static boolean toggle() {
         if (running()) {
             stop();
@@ -92,7 +80,6 @@ public final class ProxyServer {
         return ok;
     }
 
-    // 启动时按配置决定是否拉起（enabled 字段由界面上一次开关写入）
     public static void startIfEnabled() {
         try {
             if (boolOf(loadConfig(), "enabled", false)) {
@@ -118,13 +105,11 @@ public final class ProxyServer {
             s.start();
             server = s;
             boundPort = s.getAddress().getPort();
-            // HttpServer 自带调度线程，游戏退出时显式停掉，避免把客户端进程挂住
             if (!shutdownHooked) {
                 shutdownHooked = true;
                 try {
                     Runtime.getRuntime().addShutdownHook(new Thread(ProxyServer::stop, "BCD-LLM-Proxy-Stop"));
                 } catch (Throwable ignored) {
-                    // 已有 shutdown 进行中时忽略
                 }
             }
             LOG.info("[BCD-LLM] 本地代理已启动：http://127.0.0.1:{}", boundPort);
@@ -151,7 +136,6 @@ public final class ProxyServer {
         }
     }
 
-    // 设置改动后立即重建：先停旧的再按新端口启动
     public static synchronized void reload() {
         boolean was = running();
         stop();
@@ -162,7 +146,6 @@ public final class ProxyServer {
 
     private static void handle(HttpExchange ex, String token) {
         try {
-            // 预检：浏览器/工具跨域调试时常发 OPTIONS
             if ("OPTIONS".equalsIgnoreCase(ex.getRequestMethod())) {
                 ex.getResponseHeaders().set("Access-Control-Allow-Origin", "*");
                 ex.getResponseHeaders().set("Access-Control-Allow-Headers", "Authorization, Content-Type");
@@ -205,14 +188,12 @@ public final class ProxyServer {
             try {
                 sendJson(ex, 500, "{\"error\":{\"message\":\"proxy failure\"}}");
             } catch (Throwable ignored) {
-                // 连接已断开
             }
         } finally {
             ex.close();
         }
     }
 
-    // 对话：解析统一请求体，交给路由链，再按 OpenAI 格式返回
     private static void chat(HttpExchange ex, byte[] body) throws IOException {
         JsonObject req = parse(body);
         JsonArray arr = req != null && req.has("messages") && req.get("messages").isJsonArray()
@@ -260,7 +241,6 @@ public final class ProxyServer {
         sendJson(ex, 200, out.toString());
     }
 
-    // 翻译：统一 {text, from, to} → {translation}
     private static void translate(HttpExchange ex, byte[] body) throws IOException {
         JsonObject req = parse(body);
         if (req == null || !req.has("text")) {
@@ -282,7 +262,6 @@ public final class ProxyServer {
         }
     }
 
-    // 透传：图像/语音识别/朗读这类请求体格式由上游决定，这里只替换鉴权与主机
     private static void forward(HttpExchange ex, byte[] body, String capability, String defaultPath) throws IOException {
         EndpointConfig cfg = firstOpenAiEndpoint();
         if (cfg == null) {
@@ -329,7 +308,6 @@ public final class ProxyServer {
                 data.add(o);
             }
         } catch (Throwable ignored) {
-            // 配置读取失败时返回空列表
         }
         root.add("data", data);
         root.addProperty("chain", BcdChatApi.describeRoutes());
@@ -344,12 +322,10 @@ public final class ProxyServer {
                 }
             }
         } catch (Throwable ignored) {
-            // 无可用节点
         }
         return null;
     }
 
-    // 能力路径：允许在 proxy.json 里覆盖，方便映射非标准路径的网关
     private static String capabilityPath(JsonObject cfg, String capability, String def) {
         try {
             if (cfg.has("capabilityPaths") && cfg.get("capabilityPaths").isJsonObject()) {
@@ -362,7 +338,6 @@ public final class ProxyServer {
                 }
             }
         } catch (Throwable ignored) {
-            // 配置格式错误时用默认路径
         }
         return def;
     }
@@ -412,8 +387,6 @@ public final class ProxyServer {
         }
     }
 
-    // ── 配置 ──
-
     private static JsonObject loadConfig() {
         try {
             if (!Files.isRegularFile(CONFIG)) {
@@ -432,7 +405,6 @@ public final class ProxyServer {
         }
     }
 
-    // 只改 enabled 一个字段，保留玩家手写的端口/路径配置
     private static void writeEnabled(boolean enabled) {
         try {
             JsonObject root = loadConfig();
@@ -470,7 +442,6 @@ public final class ProxyServer {
         }
     }
 
-    // 极简 JSON 字符串转义：错误信息可能含引号/换行，直接拼会破坏响应体
     private static String quote(String s) {
         if (s == null) {
             return "\"\"";

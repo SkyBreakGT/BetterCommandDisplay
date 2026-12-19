@@ -46,8 +46,6 @@ public final class BcdChatSelection {
     }
 
     public static void begin(ChatComponent chat, double mx, double my) {
-        // 原版补全建议列表正在显示且按压点在其矩形内：让位给原版建议的点击交互，
-        // 本次不启动选区（临时禁用复制），拖动建议条目不会高亮聊天文本
         Rect2i sug = BcdVanillaSuggestions.current();
         if (sug != null && mx >= sug.getX() && mx < sug.getX() + sug.getWidth()
                 && my >= sug.getY() && my < sug.getY() + sug.getHeight()) {
@@ -148,9 +146,6 @@ public final class BcdChatSelection {
         return w[0];
     }
 
-    // 原版 trimmedMessages 的索引 0 是屏幕最下面一行（最新），索引越大越靠上
-    // 同一条消息内部也是"最低索引 = 最后一行"。因此正确的阅读顺序是索引从大到小，
-    // 之前按小到大拼接，复制出来就是整段倒着的
     public static String selectedText(ChatComponent chat) {
         if (!hasSelection()) {
             return "";
@@ -161,7 +156,6 @@ public final class BcdChatSelection {
         boolean keepFmt = BcdConfig.COPY_KEEP_FORMATTING.get();
         for (int i = to; i >= from; i--) {
             FormattedCharSequence fcs = line(chat, i);
-            // 选区的起止字符只落在按下/松开的那两行上，其余行整行取
             int start = i == anchorLine ? anchorChar : 0;
             int end = i == focusLine ? focusChar : Integer.MAX_VALUE;
             appendRange(sb, fcs, start, end, keepFmt);
@@ -177,19 +171,16 @@ public final class BcdChatSelection {
         if (hitLine < 0 || hitLine >= lines.size()) {
             return "";
         }
-        // endOfEntry 标在消息组的最后一行，也就是该组的最低索引：向下扫到它即为组尾
         int start = hitLine;
         while (start > 0 && !lines.get(start).endOfEntry()) {
             start--;
         }
-        // 向上扫到上一组的 endOfEntry 之前；判断的是当前行是否为组尾，不能看下一行
         int end = hitLine;
         while (end + 1 < lines.size() && !lines.get(end).endOfEntry()) {
             end++;
         }
         StringBuilder sb = new StringBuilder();
         boolean keepFmt = BcdConfig.COPY_KEEP_FORMATTING.get();
-        // 组内索引大 = 视觉靠上，所以从 end 往 start 才是阅读顺序
         for (int i = end; i >= start; i--) {
             appendRange(sb, line(chat, i), 0, Integer.MAX_VALUE, keepFmt);
             if (i > start) {
@@ -199,7 +190,6 @@ public final class BcdChatSelection {
         return sb.toString();
     }
 
-    // keepFmt 开启时按样式变化输出 § 格式码（颜色仅支持 16 色，RGB 色跳过）
     private static void appendRange(StringBuilder sb, FormattedCharSequence fcs, int start, int end, boolean keepFmt) {
         Style[] cur = {Style.EMPTY};
         fcs.accept((idx, style, cp) -> {
@@ -223,7 +213,6 @@ public final class BcdChatSelection {
             sb.append("§r");
             return;
         }
-        // § 颜色码会顺带清掉修饰符，统一直接重置后完整重写，保证结果与界面显示一致
         sb.append("§r");
         if (next.getColor() != null) {
             ChatFormatting cf = legacyColor(next.getColor().getValue());
@@ -259,7 +248,6 @@ public final class BcdChatSelection {
 
     public static String latestMessage(ChatComponent chat) {
         List<GuiMessage.Line> lines = ((ChatComponentAccessor) chat).bcd$trimmed();
-        // 最新一条在索引 0 那一侧（原版 add(0, ...)），之前从末尾往前扫，取到的是最旧的一条
         for (int i = 0; i < lines.size(); i++) {
             if (lines.get(i).endOfEntry()) {
                 return messageAt(chat, i);
@@ -268,7 +256,6 @@ public final class BcdChatSelection {
         return "";
     }
 
-    // 复制动作核心语义是进系统剪贴板；COPY_TARGET 只决定是否同时追加到输入框
     public static void copy(String text) {
         if (text == null || text.isEmpty()) {
             return;
@@ -284,7 +271,6 @@ public final class BcdChatSelection {
         writeCopy(text);
     }
 
-    // 统一纯剪贴板入口：按配置剥前导 * 号后写入系统剪贴板
     public static void clipboard(String text) {
         if (text == null || text.isEmpty()) {
             return;
@@ -307,7 +293,6 @@ public final class BcdChatSelection {
 
     private static void writeCopy(String text) {
         text = stripAsterisk(text);
-        // 聊天内容可能来自服务端：写剪贴板前统一剔除零宽/控制符，换行保留（多行记录要能整段粘贴）
         String clip = BcdInputSanitizer.cleanMultiline(text);
         if (clip.isEmpty()) {
             return;
@@ -322,7 +307,6 @@ public final class BcdChatSelection {
             if (mc.screen instanceof ChatScreenAccessor a) {
                 var box = a.bcd$input();
                 if (box != null) {
-                    // 输入框只能放单行：同一套清洗规则换成单行版本
                     box.setValue(box.getValue() + BcdInputSanitizer.clean(text));
                 }
             }
@@ -344,7 +328,6 @@ public final class BcdChatSelection {
         if (firstOnPage > lastOnPage) {
             return;
         }
-        // TAIL 注入时原版 pose 已还原，这里自建缩放位姿
         g.pose().pushPose();
         g.pose().translate(0, 0, 50);
         g.pose().scale(scale, scale, 1f);

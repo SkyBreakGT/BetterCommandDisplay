@@ -27,14 +27,11 @@ public final class BcdErrorPanel {
     }
 
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm:ss");
-    // 报错条目不设上限（用户要求保留完整报错历史），会话内累积，关聊天不清、clear() 手动清空
     private static final String LIVE_TITLE = "实时语法检查";
     private static String lastLiveRaw = null;
-    // 聊天报错双注入点去重：同一报错 2 秒内只收一次
     private static String lastChatRaw = null;
     private static long lastChatRawTime = 0;
     private static final ArrayDeque<ErrorEntry> ENTRIES = new ArrayDeque<>();
-    // 渲染帧只读快照：每帧复制整份历史（可能上千条）既慢又费内存，改动时一次性发布不可变列表
     private static volatile List<ErrorEntry> SNAPSHOT = List.of();
     private static int unread = 0;
 
@@ -72,7 +69,6 @@ public final class BcdErrorPanel {
             new Rule(Pattern.compile(".*(Cannot|Could not) .*(block|方块).*", Pattern.CASE_INSENSITIVE),
                     "方块操作失败。原文：%s",
                     "Block operation failed. Raw: %s"),
-            // 以下为中文客户端的原版指令报错文本（zh_cn 语言环境）
             new Rule(Pattern.compile(".*(未知或未完整的命令|未知或未完成的指令|不完整或不存在).*", Pattern.DOTALL),
                     "指令不完整或不存在，红色标记处就是出错位置。%s",
                     "Incomplete or unknown command. Check the marked part. %s"),
@@ -91,7 +87,6 @@ public final class BcdErrorPanel {
             new Rule(Pattern.compile(".*(不是有效的数字|应为数字|需要一个数字|必须是数字|不是有效的整数).*", Pattern.DOTALL),
                     "这里需要一个数字。原文：%s",
                     "A number is required here. Raw: %s"),
-            // 原版报错末尾的定位标记，兜底捕获所有带标记的指令报错
             new Rule(Pattern.compile(".*<--\\[HERE\\].*", Pattern.DOTALL),
                     "原版指令报错，红色标记处就是出错位置。原文：%s",
                     "Vanilla command error at the marked position. Raw: %s"),
@@ -99,8 +94,6 @@ public final class BcdErrorPanel {
                     "发生异常。原文：%s",
                     "An exception occurred. Raw: %s"));
 
-    // 报错词筛（全部小写）：铁律是宁可多跑几次正则，也不能漏掉真报错，
-    // 因此这里收的是各条规则里必现的关键片段，只是把绝大多数字符串挡在正则之前
     private static final String[] HINTS = {
             "unknown or incomplete", "incorrect argument", "expected whitespace",
             "no player was found", "unknown or unregistered", "nothing changed",
@@ -115,7 +108,6 @@ public final class BcdErrorPanel {
     }
 
     public static void installUncaughtHandler() {
-        // 不能直接顶掉 JVM 默认处理器：其它模组/Forge 的崩溃上报会因此失效，必须记录后转交原处理器
         Thread.UncaughtExceptionHandler previous = Thread.getDefaultUncaughtExceptionHandler();
         Thread.setDefaultUncaughtExceptionHandler((thread, throwable) -> {
             try {
@@ -124,7 +116,6 @@ public final class BcdErrorPanel {
                         stackTraceOf(throwable));
                 BetterCommandDisplay.LOGGER.error("[BCD] 捕获未处理异常（已记入报错面板）", throwable);
             } catch (Throwable ignored) {
-                // 记录失败也必须继续转交，不能让异常处理器自己再抛异常
             }
             if (previous != null) {
                 previous.uncaughtException(thread, throwable);
@@ -140,14 +131,11 @@ public final class BcdErrorPanel {
             return;
         }
         long now = System.currentTimeMillis();
-        // ChatListener 与网络入口两个注入点会先后收到同一条消息：2 秒内相同原文只处理一次
-        // 之前只有命中规则才记去重，没命中的普通聊天要在两个注入点各跑一遍全部正则
         if (raw.equals(lastChatRaw) && now - lastChatRawTime < 2000) {
             return;
         }
         lastChatRaw = raw;
         lastChatRawTime = now;
-        // 前置词筛：绝大多数字符串一眼就能排除，命中关键字才跑 19 条正则
         String lower = raw.toLowerCase(Locale.ROOT);
         boolean maybe = false;
         for (String hint : HINTS) {
@@ -162,7 +150,6 @@ public final class BcdErrorPanel {
         for (Rule rule : RULES) {
             var m = rule.pattern().matcher(raw);
             if (m.matches()) {
-                // 无捕获组的规则兜底取整条原文，保证翻译文案不缺上下文
                 String arg = m.groupCount() > 0 ? m.group(1).trim() : m.group(0).trim();
                 String translated = rule.template().formatted(arg.isEmpty() ? "" : arg);
                 BetterCommandDisplay.LOGGER.info("[BCD] 捕获聊天报错，已翻译：{}", translated);
@@ -172,8 +159,6 @@ public final class BcdErrorPanel {
         }
     }
 
-    // 实时语法检查条目：文本由 ChatScreenMixin 按原版格式生成，直接入列不再过规则表，
-    // 同一文本不重复入列
     public static void addLive(String text, String detail) {
         if (!com.bcd.bettercommanddisplay.config.BcdConfig.ENABLE_ERROR_PANEL.get()) {
             return;
@@ -189,7 +174,6 @@ public final class BcdErrorPanel {
         }
     }
 
-    // 实时条目是输入态的临时提示：语法修复、切回普通聊天或关闭聊天时移除，避免陈旧报错残留
     public static void clearLive() {
         lastLiveRaw = null;
         synchronized (ENTRIES) {
@@ -198,16 +182,12 @@ public final class BcdErrorPanel {
         }
     }
 
-    // 实时条目不一定是队首：聊天报错后入列时会把实时条目挤到中段，
-    // 只判断队首会删不掉，陈旧的实时报错会一直留在面板里并随每次输入累积
     private static void removeLiveLocked() {
         int before = ENTRIES.size();
         ENTRIES.removeIf(e -> LIVE_TITLE.equals(e.title()));
         unread = Math.max(0, unread - (before - ENTRIES.size()));
     }
 
-    // 当前是否有实时语法报错在展示（与原版输入框正上方的报错条同源）：
-    // 显示框据此整体上移避让，避免底部按钮条与原版报错文字叠在同一行
     public static boolean hasLive() {
         return lastLiveRaw != null;
     }
@@ -223,7 +203,6 @@ public final class BcdErrorPanel {
             BetterCommandDisplay.LOGGER.debug("[BCD] 报错条目入列（{}）：{}，当前未读 {}",
                     ENTRIES.size(), title, unread);
         }
-        // 新报错自动弹出报错浮动框（含实时语法检查条目），面板被手动关闭也不会错过
         BcdFloatPanels.onNewError();
     }
 
@@ -231,7 +210,6 @@ public final class BcdErrorPanel {
         return SNAPSHOT;
     }
 
-    // 只能在持有 ENTRIES 锁时调用：列表改动后发布新的不可变快照供渲染线程无锁读取
     private static void publishLocked() {
         SNAPSHOT = List.copyOf(ENTRIES);
     }

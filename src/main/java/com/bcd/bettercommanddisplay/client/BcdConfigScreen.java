@@ -18,19 +18,15 @@ import java.util.List;
 
 public class BcdConfigScreen extends Screen {
     private static int exportIndex = 0;
-    // 重制模板级别：0=升级合并（保留释义） 1=重建原版词库 2=重建全部（含服务器快照）
     private static int regenLevel = 0;
-    // 释义颜色预设色板，点击即生效
     private static final int[] PALETTE = {0x60E060, 0x55FF55, 0xFFFF55, 0xFFAA00, 0xFF5555, 0xFF55FF,
             0xAA00AA, 0x5555FF, 0x55FFFF, 0x00AAAA, 0x80C8FF, 0xFFFFFF, 0xAAAAAA};
     private final Screen parent;
-    // 控件较多，小窗口放不下：控件整体可滚（完成按钮、标题与底部说明固定）
     private final List<AbstractWidget> scrollWidgets = new ArrayList<>();
     private final List<Integer> baseY = new ArrayList<>();
     private double scroll;
     private int top;
     private Button doneButton;
-    // 拖拽导入结果：显示几秒后自动消失
     private Component dropStatus;
     private long dropStatusAt;
     private boolean dropOk;
@@ -45,11 +41,8 @@ public class BcdConfigScreen extends Screen {
         scrollWidgets.clear();
         baseY.clear();
         int cx = this.width / 2;
-        // 内容区起始 Y：自适应屏幕高度。矮屏（横屏手机）至少 32 保证不顶到标题
-        // 高屏（4K）封顶 64，避免顶部留一大段空白、内容被挤到画面下方
         top = Math.max(32, Math.min(this.height / 4, 64));
 
-        // ── 翻译条 ──
         header("screen.bcd.section_display", cx - 155, top);
         addScroll(toggleButton("screen.bcd.enable_hints", BcdConfig.ENABLE_HINTS.get(), b -> {
             boolean v = !BcdConfig.ENABLE_HINTS.get();
@@ -75,7 +68,6 @@ public class BcdConfigScreen extends Screen {
         addScroll(new ColorPreview(cx - 155, top + 40, 310, 16));
         addSwatches(cx, top + 60);
 
-        // ── 指令补全 ──
         header("screen.bcd.section_completion", cx - 155, top + 80);
         addScroll(toggleButton("screen.bcd.suggestion_gloss", BcdConfig.SUGGESTION_GLOSS.get(), b -> {
             boolean v = !BcdConfig.SUGGESTION_GLOSS.get();
@@ -103,7 +95,6 @@ public class BcdConfigScreen extends Screen {
         }).bounds(cx - 155, top + 120, 150, 20).build());
         addToggle("screen.bcd.show_hidden_entities", BcdConfig.SHOW_HIDDEN_ENTITIES, cx + 5, top + 120);
 
-        // ── 搜索 ──
         header("screen.bcd.section_search", cx - 155, top + 146);
         addScroll(toggleButton("screen.bcd.smart_search", BcdConfig.SMART_SEARCH.get(), b -> {
             boolean v = !BcdConfig.SMART_SEARCH.get();
@@ -113,7 +104,6 @@ public class BcdConfigScreen extends Screen {
         addScroll(Button.builder(weightModeLabel(), b -> {
             int next = (com.bcd.bettercommanddisplay.suggest.BcdSearchWeights.mode() + 1) % 3;
             BcdConfig.SEARCH_WEIGHT_MODE.set(next);
-            // 兼容旧开关：非"匹配度"模式都需要读取权重文件
             BcdConfig.SEARCH_CLICK_WEIGHT.set(next != 0);
             b.setMessage(weightModeLabel());
         }).bounds(cx + 5, top + 162, 150, 20).build());
@@ -131,12 +121,10 @@ public class BcdConfigScreen extends Screen {
         addScroll(Button.builder(Component.translatable("screen.bcd.open_background"), b -> {
             BcdPlatform.openFolder(BcdBackground.file().getParent());
         }).bounds(cx + 5, top + 210, 150, 20).build());
-        // 原生系统选图：PC 弹文件框，自动转 PNG 并热重载；安卓回退为打开目录提示
         addScroll(Button.builder(Component.translatable("screen.bcd.pick_background"), b ->
                         BcdBackgroundPicker.pick())
                 .bounds(cx - 155, top + 210, 150, 20).build());
 
-        // ── 复制 ──
         header("screen.bcd.section_copy", cx - 155, top + 236);
         addScroll(toggleButton("screen.bcd.copy_formatting", BcdConfig.COPY_KEEP_FORMATTING.get(), b -> {
             boolean v = !BcdConfig.COPY_KEEP_FORMATTING.get();
@@ -154,7 +142,6 @@ public class BcdConfigScreen extends Screen {
             b.setMessage(copyTargetLabel());
         }).bounds(cx - 155, top + 276, 150, 20).build());
 
-        // ── 聊天 ──
         header("screen.bcd.section_chat", cx - 155, top + 302);
         addScroll(toggleButton("screen.bcd.escape", BcdConfig.ESCAPE_ASTERISK.get(), b -> {
             boolean v = !BcdConfig.ESCAPE_ASTERISK.get();
@@ -186,7 +173,6 @@ public class BcdConfigScreen extends Screen {
             b.setMessage(Component.translatable("screen.bcd.input_max", next));
         }).bounds(cx + 5, top + 342, 150, 20).build());
 
-        // ── 强制功能（默认全关）──
         header("screen.bcd.section_force", cx - 155, top + 368);
         addScroll(toggleButton("screen.bcd.force_execute", BcdConfig.FORCE_EXECUTE.get(), b -> {
             boolean v = !BcdConfig.FORCE_EXECUTE.get();
@@ -199,7 +185,6 @@ public class BcdConfigScreen extends Screen {
             b.setMessage(label("screen.bcd.force_chat_command", v));
         }).bounds(cx + 5, top + 384, 150, 20).build());
 
-        // ── 词库与工具 ──
         header("screen.bcd.section_lexicon", cx - 155, top + 412);
         addScroll(Button.builder(Component.translatable("screen.bcd.reload"), b -> {
             LexiconManager.reload();
@@ -271,7 +256,6 @@ public class BcdConfigScreen extends Screen {
         addScroll(Button.builder(Component.translatable("screen.bcd.style_btn"), b ->
                         this.minecraft.setScreen(new BcdLexiconStyleScreen(this)))
                 .bounds(cx + 5, top + 548, 150, 20).build());
-        // 开发者诊断：实时查看词库加载/搜索/GC/内存指标；左侧进宏列表
         addScroll(Button.builder(Component.literal("宏列表"), b ->
                         this.minecraft.setScreen(new BcdMacroScreen(this)))
                 .bounds(cx - 155, top + 572, 150, 20).build());
@@ -279,7 +263,6 @@ public class BcdConfigScreen extends Screen {
                         this.minecraft.setScreen(new BcdDiagnosticsScreen(this)))
                 .bounds(cx + 5, top + 572, 150, 20).build());
 
-        // ── 独立开关：每个功能都能单独关掉，互不影响 ──
         int tg = top + 600;
         header("screen.bcd.section_toggles", cx - 155, tg);
         addToggle("screen.bcd.search_panel", BcdConfig.ENABLE_SEARCH_PANEL, cx - 155, tg + 16);
@@ -295,12 +278,9 @@ public class BcdConfigScreen extends Screen {
             BcdConfig.PERF_MODE.set((BcdConfig.PERF_MODE.get() + 1) % 3);
             b.setMessage(perfLabel());
         }).bounds(cx + 5, tg + 112, 150, 20).build());
-        // 翻译条背景是否跟随原版输入栏（beta33 新配置，之前只能改 toml）
         addToggle("screen.bcd.bar_match_input", BcdConfig.BAR_MATCH_INPUT, cx - 155, tg + 136);
-        // 日志脱敏：默认关，latest.log 只记指令根节点与长度
         addToggle("screen.bcd.log_command", BcdConfig.LOG_COMMAND_CONTENT, cx + 5, tg + 136);
 
-        // ── 平台与界面 ──
         header("screen.bcd.section_platform", cx - 155, tg + 160);
         addScroll(Button.builder(platformLabel(), b -> {
             BcdConfig.PLATFORM_MODE.set((BcdConfig.PLATFORM_MODE.get() + 1) % 3);
@@ -327,12 +307,9 @@ public class BcdConfigScreen extends Screen {
         addToggle("screen.bcd.dense_merge", BcdConfig.DENSE_MERGE, cx + 5, tg + 200);
         addToggle("screen.bcd.dense_show_raw", BcdConfig.DENSE_SHOW_RAW, cx - 155, tg + 224);
         addScroll(new ColorWheel(cx + 5, tg + 224, 62));
-        // 宏与录制：打开宏管理界面（含完整录制 / 暂停 / 编辑 / 试跑）
         addScroll(Button.builder(Component.literal("宏与录制…"), b -> {
             this.minecraft.setScreen(new BcdMacroScreen(this));
         }).bounds(cx - 155, tg + 248, 150, 20).build());
-        // 主题分享码：复制当前配色/透明度，或从剪贴板导入
-        // 调色环占右列 224~286，这一行必须排在它下面，否则按钮会盖住环的下半圈
         addScroll(Button.builder(Component.translatable("screen.bcd.theme_code"), b -> {
             BcdCopy.copy(BcdThemeShare.encode(), false);
             b.setMessage(Component.translatable("screen.bcd.theme_code_copied"));
@@ -342,28 +319,20 @@ public class BcdConfigScreen extends Screen {
             b.setMessage(Component.translatable(ok
                     ? "screen.bcd.theme_imported" : "screen.bcd.theme_import_fail"));
         }).bounds(cx + 5, tg + 296, 150, 20).build());
-        // 主题选择：打开独立页面，内置预设 + 主题包一起列
         addScroll(Button.builder(Component.translatable("screen.bcd.theme_picker"), b ->
                         this.minecraft.setScreen(new BcdThemeScreen(this)))
                 .bounds(cx - 155, tg + 272, 150, 20).build());
-        // 筛选器实体高亮：只在聊天框输入含 type= 的选择器时生效，纯本机渲染
         addToggle("screen.bcd.entity_highlight", BcdConfig.ENTITY_HIGHLIGHT, cx - 155, tg + 320);
-        // 字体选择：在所有已加载字体间循环；装了 Modern UI 时由它接管，只剩默认项
         addScroll(Button.builder(fontLabel(), b -> {
             cycleFont();
             b.setMessage(fontLabel());
         }).bounds(cx + 5, tg + 320, 150, 20).build());
-        // 渲染兼容模式：检测到 Sodium/Rubidium/VulkanMod 等时自动退回保守渲染
         addToggle("screen.bcd.compat_render", BcdConfig.COMPAT_RENDER_SAFE, cx - 155, tg + 344);
-        // 聊天翻译模式：0 关 / 1 他人·留原文 / 2 他人·替换 / 3 自己·发译文
         addScroll(Button.builder(translateLabel(), b -> {
             cycleTranslateMode();
             b.setMessage(translateLabel());
         }).bounds(cx + 5, tg + 344, 150, 20).build());
 
-        // ── 拓展包（v7.0 被动注册机制）──
-        // 遍历 BcdApi 注册表动态生成入口，主分支不 import 拓展包类
-        // title() 与 openSettings() 都单独 try-catch：某个拓展包崩了只影响它自己的按钮
         header("screen.bcd.section_addons", cx - 155, tg + 368);
         int ay = tg + 384;
         addToggle("screen.bcd.packs_enabled", BcdConfig.PACKS_ENABLED, cx - 155, ay);
@@ -376,7 +345,6 @@ public class BcdConfigScreen extends Screen {
         }).bounds(cx + 5, ay, 150, 20).build());
         ay += 24;
         addToggle("screen.bcd.corpus_enabled", BcdConfig.CORPUS_ENABLED, cx - 155, ay);
-        // 拓展包总开关：关掉后 AI 翻译/语义搜索/第三方扩展立即停用，配置界面里的入口仍保留
         addToggle("screen.bcd.addons_enabled", BcdConfig.ADDONS_ENABLED, cx + 5, ay);
         ay += 24;
         List<com.bcd.bettercommanddisplay.api.BcdSettingsProvider> addons =
@@ -406,19 +374,16 @@ public class BcdConfigScreen extends Screen {
             }
         }
 
-        // 完成按钮：保存配置并返回上一级（与 ESC 一致）；从游戏内直接打开时返回游戏
         doneButton = addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose())
                 .bounds(cx - 155, this.height - 30, 310, 20).build());
         applyScroll();
     }
 
-    // 语音播报语速按钮文案：带正负号更直观
     private static Component ttsRateLabel() {
         int v = BcdConfig.TTS_RATE.get();
         return Component.translatable("screen.bcd.tts_rate", v > 0 ? "+" + v : String.valueOf(v));
     }
 
-    // 语速按 +2 循环：-10 → -8 → … → 10 → -10
     private static void cycleTtsRate() {
         int v = BcdConfig.TTS_RATE.get() + 2;
         if (v > 10) {
@@ -427,20 +392,17 @@ public class BcdConfigScreen extends Screen {
         BcdConfig.TTS_RATE.set(v);
     }
 
-    // 字体选择按钮的当前文案
     private Component fontLabel() {
         String cur = BcdConfig.FONT_LOCATION.get();
         if (cur == null || cur.isEmpty()) {
             cur = "default";
         }
-        // 资源地址可能很长，截断以免顶出按钮
         if (cur.length() > 22) {
             cur = cur.substring(0, 21) + "…";
         }
         return Component.translatable("screen.bcd.font", cur);
     }
 
-    // 聊天翻译模式按钮：0 关 / 1 他人·留原文 / 2 他人·替换 / 3 自己·发译文
     private Component translateLabel() {
         int m = BcdConfig.CHAT_TRANSLATE_MODE.get();
         return Component.translatable("screen.bcd.chat_translate",
@@ -452,8 +414,6 @@ public class BcdConfigScreen extends Screen {
         BcdConfig.CHAT_TRANSLATE_MODE.set((m + 1) % BcdChatTranslate.MODE_COUNT);
     }
 
-    // 在已加载字体间循环：默认 → 资源包平滑字体 → uniform → 默认
-    // 切换后立即清字体缓存，下一帧就用新字体渲染
     private void cycleFont() {
         java.util.List<String> all = BcdFont.listFonts();
         String cur = BcdConfig.FONT_LOCATION.get();
@@ -466,7 +426,6 @@ public class BcdConfigScreen extends Screen {
         BcdFont.invalidate();
     }
 
-    // 悬停解释：从控件文案的翻译键推导 tip 键，未注册（翻译结果等于键名）就当作没有解释
     private Component hoverTip(int mouseX, int mouseY) {
         int bottom = this.height - 48;
         for (AbstractWidget w : scrollWidgets) {
@@ -481,7 +440,6 @@ public class BcdConfigScreen extends Screen {
             if (!(msg.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tc)) {
                 continue;
             }
-            // 提示键去掉了控件键的 screen.bcd. 前缀：screen.bcd.tip.reload 对应 screen.bcd.reload
             String shortKey = tc.getKey().startsWith("screen.bcd.")
                     ? tc.getKey().substring("screen.bcd.".length()) : tc.getKey();
             String key = "screen.bcd.tip." + shortKey;
@@ -508,7 +466,6 @@ public class BcdConfigScreen extends Screen {
         }
     }
 
-    // 可滚控件统一登记；基坐标固定，滚动时只改 y
     private <T extends AbstractWidget> T addScroll(T widget) {
         scrollWidgets.add(widget);
         baseY.add(widget.getY());
@@ -545,7 +502,6 @@ public class BcdConfigScreen extends Screen {
                 Component.translatable("screen.bcd.copy_target." + BcdConfig.COPY_TARGET.get()));
     }
 
-    // 搜索排序权重模式：匹配度 / 使用频率 / 混合
     private static Component weightModeLabel() {
         int mode = com.bcd.bettercommanddisplay.suggest.BcdSearchWeights.mode();
         String name = switch (mode) {
@@ -574,20 +530,17 @@ public class BcdConfigScreen extends Screen {
         return Button.builder(label(key, current), onPress);
     }
 
-    // 布尔配置项通用开关按钮：点击取反、立即写入、刷新文案
     private void addToggle(String key, net.minecraftforge.common.ForgeConfigSpec.BooleanValue value, int x, int y) {
         addScroll(Button.builder(label(key, value.get()), b -> {
             boolean v = !value.get();
             value.set(v);
             b.setMessage(label(key, v));
             if ("screen.bcd.search_panel".equals(key) || "screen.bcd.error_panel".equals(key)) {
-                // 面板总开关改动后立即同步显示状态，不必退出设置再重进聊天
                 BcdFloatPanels.syncPanelSwitches();
             }
         }).bounds(x, y, 150, 20).build());
     }
 
-    // 开关状态着色：开绿关红，一眼可辨
     private static Component label(String key, boolean current) {
         return Component.translatable(key, Component.translatable(current ? "screen.bcd.on" : "screen.bcd.off")
                 .withStyle(current ? ChatFormatting.GREEN : ChatFormatting.RED));
@@ -603,15 +556,12 @@ public class BcdConfigScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         renderBackground(g);
         g.drawCenteredString(BcdFont.get(), this.title, this.width / 2, 12, 0xFFFFFF);
-        // 快捷键提示固定在标题下方，避免与可滚控件重叠
         g.drawCenteredString(BcdFont.get(), BcdTextCache.get("gui.bcd.hint"), this.width / 2, 26, 0xA0A0A0);
-        // 内容区裁剪：滚动控件只画在提示行与底部说明之间的区域
         g.enableScissor(0, top - 4, this.width, this.height - 48);
         for (AbstractWidget w : scrollWidgets) {
             w.render(g, mouseX, mouseY, partialTick);
         }
         g.disableScissor();
-        // 悬停解释：控件文案的翻译键若注册了 screen.bcd.tip.<key>，就在鼠标旁弹出说明
         Component tip = hoverTip(mouseX, mouseY);
         if (tip != null) {
             g.renderTooltip(BcdFont.get(), tip, mouseX, mouseY);
@@ -619,7 +569,6 @@ public class BcdConfigScreen extends Screen {
         g.drawCenteredString(BcdFont.get(), BcdTextCache.get("screen.bcd.config.instant"),
                 this.width / 2, this.height - 44, 0x808080);
         doneButton.render(g, mouseX, mouseY, partialTick);
-        // 滚动指示条：内容超出可视高度时显示
         int content = 0;
         for (int i = 0; i < scrollWidgets.size(); i++) {
             content = Math.max(content, baseY.get(i) + scrollWidgets.get(i).getHeight());
@@ -633,7 +582,6 @@ public class BcdConfigScreen extends Screen {
             int y = top + (int) ((view - knob) * (scroll / Math.max(1, maxScroll)));
             g.fill(barX, y, barX + 2, y + knob, 0x80FFFFFF);
         }
-        // 拖拽导入：标题下方一行；导入后 5 秒内用结果（成功绿 / 失败红）替换提示
         if (dropStatus != null && System.currentTimeMillis() - dropStatusAt < 5000) {
             g.drawCenteredString(BcdFont.get(), dropStatus, this.width / 2, 38, dropOk ? 0x55FF55 : 0xFF5555);
         } else {
@@ -642,7 +590,6 @@ public class BcdConfigScreen extends Screen {
         }
     }
 
-    // 把 .json / .txt / .zip 词库直接拖进设置界面即可导入
     @Override
     public void onFilesDrop(List<Path> paths) {
         if (paths == null || paths.isEmpty()) {
@@ -665,12 +612,10 @@ public class BcdConfigScreen extends Screen {
                         pending.decrementAndGet();
                     });
         }
-        // 异步导入期间先显示"导入中"，全部完成后再汇总（在主线程更新 UI 状态）
         dropStatusAt = System.currentTimeMillis();
         dropOk = true;
         dropStatus = Component.translatable("screen.bcd.importing", paths.size());
         net.minecraft.client.Minecraft.getInstance().execute(() -> {
-            // 轮询等待全部完成（最多等 30 秒），避免阻塞渲染线程
             net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
             Thread waiter = new Thread(() -> {
                 long deadline = System.currentTimeMillis() + 30000;
@@ -692,7 +637,6 @@ public class BcdConfigScreen extends Screen {
                     }
                 });
             }, "BCD-DropImport-Wait");
-            // 守护线程：玩家在导入等待期间直接退出游戏时不能拖住 JVM 关闭
             waiter.setDaemon(true);
             waiter.start();
         });
@@ -701,11 +645,9 @@ public class BcdConfigScreen extends Screen {
     @Override
     public void onClose() {
         BcdConfig.SPEC.save();
-        // 来源若是聊天屏，恢复输入内容；其它界面原样返回
         this.minecraft.setScreen(BcdChatScreen.restore(parent));
     }
 
-    // 分区标题行：只绘制不交互，随内容区一起滚动
     private class HeaderRow extends AbstractWidget {
         HeaderRow(int x, int y, int w, Component text) {
             super(x, y, w, 16, text);
@@ -725,7 +667,6 @@ public class BcdConfigScreen extends Screen {
         }
     }
 
-    // 当前释义颜色预览条：填充实时读取配置，点击色块后立即反映
     private class ColorPreview extends AbstractWidget {
         ColorPreview(int x, int y, int w, int h) {
             super(x, y, w, h, Component.empty());
@@ -736,7 +677,6 @@ public class BcdConfigScreen extends Screen {
             int rgb = BcdHudOverlay.parseHex(BcdConfig.COLOR_VALUE.get(), 0x60E060);
             g.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), 0xFF000000 | rgb);
             int lum = (((rgb >> 16) & 0xFF) * 299 + ((rgb >> 8) & 0xFF) * 587 + (rgb & 0xFF) * 114) / 1000;
-            // 预览条本身是亮色块，带阴影居中会糊成双影，这里按无阴影居中绘制
             String label = Component.translatable("screen.bcd.color_current", hex6(rgb).toUpperCase()).getString();
             g.drawString(BcdFont.get(), label,
                     getX() + (getWidth() - BcdFont.get().width(label)) / 2, getY() + 4,
@@ -748,7 +688,6 @@ public class BcdConfigScreen extends Screen {
         }
     }
 
-    // 预设色块：点击一次直接写入配置，当前色带白色边框
     private class ColorSwatch extends AbstractWidget {
         private final int rgb;
 
@@ -780,7 +719,6 @@ public class BcdConfigScreen extends Screen {
             if (button == 0 && this.visible && mouseX >= getX() && mouseX < getX() + 14
                     && mouseY >= getY() && mouseY < getY() + 14) {
                 BcdConfig.COLOR_VALUE.set(hex6(rgb));
-                // 调色环取色会同时写主题色，预设色块必须一致，否则分享码/环标记会停留在旧色
                 BcdConfig.THEME_COLOR.set(hex6(rgb));
                 BetterCommandDisplay.LOGGER.info("[BCD] 设置：释义颜色改为 #{}", hex6(rgb));
                 return true;
@@ -793,7 +731,6 @@ public class BcdConfigScreen extends Screen {
         }
     }
 
-    // 调色环：外环按角度取色相，内圈直接显示当前主题色；点击或拖动即时写入配置
     private class ColorWheel extends AbstractWidget {
         private static final int TEX = 62;
         private static final double R_OUT = 30.0;
@@ -814,7 +751,6 @@ public class BcdConfigScreen extends Screen {
             int cy = getY() + TEX / 2;
             int cur = BcdHudOverlay.parseHex(BcdConfig.THEME_COLOR.get(), 0x60E060);
             g.fill(cx - 11, cy - 11, cx + 11, cy + 11, 0xFF000000 | cur);
-            // 当前色相在环上标一个白点，玩家能看出现在选的是哪一段
             double ang = hueOf(cur) * Math.PI * 2;
             int px = cx + (int) Math.round(Math.cos(ang) * (R_IN + R_OUT) / 2);
             int py = cy + (int) Math.round(Math.sin(ang) * (R_IN + R_OUT) / 2);
@@ -835,7 +771,6 @@ public class BcdConfigScreen extends Screen {
             return pick(mouseX, mouseY, button);
         }
 
-        // 只有落在环带上的点击才改色，点内圈不动（避免误触把当前色清掉）
         private boolean pick(double mouseX, double mouseY, int button) {
             if (button != 0 || !this.visible) {
                 return false;
@@ -859,7 +794,6 @@ public class BcdConfigScreen extends Screen {
             return true;
         }
 
-        // 环纹理只生成一次：逐像素画环带，比每帧用几百个 fill 拼便宜得多
         private void ensureRing() {
             if (ringTex != null) {
                 return;
@@ -881,7 +815,6 @@ public class BcdConfigScreen extends Screen {
                             hue += 1f;
                         }
                         int rgb = hsvToRgb(hue, 1f, 1f);
-                        // NativeImage 的像素字是 ABGR，红蓝分量要倒着塞
                         img.setPixelRGBA(x, y, 0xFF000000
                                 | ((rgb & 0xFF) << 16) | (rgb & 0xFF00) | ((rgb >> 16) & 0xFF));
                     }

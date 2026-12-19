@@ -7,8 +7,6 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 
-// 统一点击复制：清洗不可见字符、剥离分享星号、写剪贴板，并给出音效 + 右上角 Toast
-// PC 左键与安卓触屏都走这一条路径，不依赖右键
 public final class BcdCopy {
     private BcdCopy() {
     }
@@ -25,20 +23,17 @@ public final class BcdCopy {
         BetterCommandDisplay.LOGGER.info("[BCD] 点击复制（{} 字符）", text.length());
     }
 
-    // 供已有的剪贴板入口复用反馈（不重复清洗）
     public static void feedback(String text) {
         Minecraft mc = Minecraft.getInstance();
         try {
             mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
         } catch (Throwable ignored) {
-            // 音效不可用时静默
         }
         try {
             String preview = text.length() > 60 ? text.substring(0, 60) + "..." : text;
             SystemToast.add(mc.getToasts(), SystemToast.SystemToastIds.PERIODIC_NOTIFICATION,
                     Component.translatable("toast.bcd.copied"), Component.literal(preview));
         } catch (Throwable ignored) {
-            // Toast 在部分精简客户端不可用，不影响复制本身
         }
     }
 

@@ -16,14 +16,11 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-// 收藏指令：把常用指令 key 持久化到 favorites.json，搜索面板可按「收藏」筛选，
-// 输入 / 时收藏项置顶。读写都在后台线程，不阻塞渲染
 public final class BcdFavorites {
     private BcdFavorites() {
     }
 
     private static final Gson GSON = new Gson();
-    // 用 LinkedHashSet 保序 + 去重，收藏顺序即用户点击顺序
     private static final Set<String> KEYS = new LinkedHashSet<>();
     private static volatile boolean loaded = false;
     private static volatile boolean dirty = false;
@@ -32,7 +29,6 @@ public final class BcdFavorites {
         return LexiconManager.lexiconDir().resolve("favorites.json");
     }
 
-    // 启动时异步加载；ensureLoaded 保证首次调用前一定读完
     public static void load() {
         if (loaded) {
             return;
@@ -70,15 +66,12 @@ public final class BcdFavorites {
         }
     }
 
-    // 一次性返回收藏 key 的小写集合副本：suggest/search 遍历词库时逐词条调用 isFavorite
-    // 会产生数千次加锁，改为先取快照再用 HashSet 查，把 N 次锁降到 1 次
     public static Set<String> snapshot() {
         synchronized (KEYS) {
             return new java.util.HashSet<>(KEYS);
         }
     }
 
-    // 切换收藏状态，返回切换后是否为收藏
     public static boolean toggle(String key) {
         if (key == null || key.isBlank()) {
             return false;
@@ -111,7 +104,6 @@ public final class BcdFavorites {
         }
     }
 
-    // 异步写盘；短时间内多次 toggle 只写一次（dirty 标志 + 后台单线程串行）
     private static void save() {
         BcdExecutors.runIo(() -> {
             if (!dirty) {

@@ -15,11 +15,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-// 宏管理界面：指令宏与按钮宏共用一套编辑器
-// 列表页：新建指令宏 / 新建按钮宏 / 录制宏；选中后可执行、编辑、删除、重命名（F2）
-// 编辑页：单条 / 复合模式，复合模式才有 "+" 添加指令；每条指令可单独设置执行前的延时间隔
-// 指令框下方实时显示词库释义（翻译显示框）；底部保存
-// 录制页：只负责开始/停止录制并落盘，与旧版的 BcdMacroRecorder 完全兼容
 public final class BcdMacroScreen extends Screen {
 
     private enum View {LIST, EDIT, RECORD}
@@ -29,12 +24,10 @@ public final class BcdMacroScreen extends Screen {
 
     private final Screen parent;
     private View view = View.LIST;
-    // 列表状态
     private String selected = null;
     private String status = "";
     private boolean renameMode = false;
     private EditBox renameBox;
-    // 编辑状态
     private boolean editButton;
     private boolean compound;
     private boolean editExisting;
@@ -46,8 +39,6 @@ public final class BcdMacroScreen extends Screen {
     private String draftName = null;
     private String translation = "";
     private String editError = "";
-    // 宏的写盘是异步的：保存/删除后延迟一点强制重建列表，避免界面读到旧快照
-    // （玩家会看到"保存成功但列表没有新条目"的假象）
     private boolean refreshPending = false;
     private long refreshAt = 0;
 
@@ -77,7 +68,6 @@ public final class BcdMacroScreen extends Screen {
         }
     }
 
-    // ── 列表页 ──
     private void initList() {
         int left = this.width / 2 - 155;
         List<BcdMacroStore.Macro> macros = BcdMacroStore.list();
@@ -225,7 +215,6 @@ public final class BcdMacroScreen extends Screen {
         }
     }
 
-    // ── 编辑页 ──
     private void initEdit() {
         int left = this.width / 2 - 155;
         nameBox = new EditBox(this.font, left, CONTENT_TOP - 24, 200, 18, Component.literal("宏名称"));
@@ -251,7 +240,6 @@ public final class BcdMacroScreen extends Screen {
                     draftName = nameBox == null ? draftName : nameBox.getValue();
                     compound = !compound;
                     if (!compound && draft.size() > 1) {
-                        // 切回单条只保留第一条，避免保存出与界面不一致的内容
                         StepDraft first = draft.get(0);
                         draft.clear();
                         draft.add(first);
@@ -300,7 +288,6 @@ public final class BcdMacroScreen extends Screen {
         if (translation.isEmpty() && !draft.isEmpty()) {
             updateTranslation(draft.get(0).command);
         }
-        // "+" 只在复合模式出现，且最多 32 条（防止一次粘贴出几百条把界面撑爆）
         if (compound) {
             int addY = Math.min(this.height - 112, rowsTop + shown * ROW_H + 2);
             Button plus = Button.builder(Component.literal("+ 添加指令"), b -> {
@@ -315,7 +302,6 @@ public final class BcdMacroScreen extends Screen {
             addRenderableWidget(plus);
         }
         if (draft.size() > perPage) {
-            // 简易翻页：滚轮在编辑区滚动，避免引入额外滚动条
             int pageY = this.height - 112;
             addRenderableWidget(Button.builder(Component.literal("上一页"), b -> {
                 syncRows();
@@ -340,7 +326,6 @@ public final class BcdMacroScreen extends Screen {
         }).bounds(left + 210, by, 100, 20).build());
     }
 
-    // 不落盘直接执行当前草稿内容，用于录制后立即验证效果
     private void testRun() {
         syncRows();
         List<BcdMacroStore.Step> steps = new ArrayList<>();
@@ -368,7 +353,6 @@ public final class BcdMacroScreen extends Screen {
             editError = "请先填写宏名称";
             return;
         }
-        // 新建（非编辑已有）时禁止覆盖同名宏
         if (!editExisting && BcdMacroStore.hasKey(name.startsWith("#") ? name : "#" + name)) {
             editError = "名称已存在，请换一个名称";
             return;
@@ -387,7 +371,6 @@ public final class BcdMacroScreen extends Screen {
             editError = "至少填写一条指令";
             return;
         }
-        // 重命名式保存：新旧名字在同一次写盘里替换，不经过"先删后写"
         if (!BcdMacroStore.save(name, editButton, steps, editExisting ? originalName : null)) {
             editError = "保存失败（名称或内容为空）";
             return;
@@ -400,7 +383,6 @@ public final class BcdMacroScreen extends Screen {
         rebuildWidgets();
     }
 
-    // 把当前控件里的值写回草稿（重建控件前必须调用）
     private void syncRows() {
         int perPage = Math.max(1, (this.height - (CONTENT_TOP + 20) - 96) / ROW_H);
         for (int r = 0; r < rows.size(); r++) {
@@ -429,7 +411,6 @@ public final class BcdMacroScreen extends Screen {
         }
     }
 
-    // 指令框下方的翻译显示：取第一个词在词库里的释义
     private void updateTranslation(String text) {
         if (text == null || text.isBlank()) {
             translation = "";
@@ -445,7 +426,6 @@ public final class BcdMacroScreen extends Screen {
             String key = head.toLowerCase(Locale.ROOT);
             LexiconEntry e = LexiconManager.lookup(key);
             if (e == null && !key.startsWith("#")) {
-                // 词库条目多以 / 开头；宏编辑框允许省略斜杠
                 e = LexiconManager.lookup("/" + key);
             }
             translation = e == null ? "" : e.value();
@@ -454,7 +434,6 @@ public final class BcdMacroScreen extends Screen {
         }
     }
 
-    // ── 录制页 ──
     private void initRecord() {
         int left = this.width / 2 - 155;
         boolean recording = BcdMacroRecorder.isRecording();
@@ -515,7 +494,6 @@ public final class BcdMacroScreen extends Screen {
         }).bounds(left, CONTENT_TOP + 110, 310, 20).build());
     }
 
-    // 停止录制并把步骤载入编辑页，命名查重后进入可视化编辑
     private void stopIntoEditor() {
         if (!BcdMacroRecorder.isRecording()) {
             status = "当前没有在录制";
@@ -533,7 +511,6 @@ public final class BcdMacroScreen extends Screen {
         originalName = "";
         editError = "";
         translation = "";
-        // 生成不重名的建议名，避免两次录制在同一秒撞名
         String base = BcdMacroStore.displayName(BcdMacroRecorder.suggestedName());
         String name = base;
         int i = 1;
@@ -554,15 +531,12 @@ public final class BcdMacroScreen extends Screen {
         rebuildWidgets();
     }
 
-    // ── 渲染 ──
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        // 异步写盘完成后刷新一次当前页，保证列表与实际文件一致
         if (refreshPending && System.currentTimeMillis() >= refreshAt) {
             refreshPending = false;
             Minecraft mc = Minecraft.getInstance();
             if (mc.screen == this) {
-                // 推迟到当前渲染帧之后重建，避免在 render 中途替换控件
                 mc.execute(() -> {
                     if (mc.screen == this) {
                         rebuildWidgets();
@@ -614,7 +588,6 @@ public final class BcdMacroScreen extends Screen {
         super.render(g, mouseX, mouseY, partialTick);
     }
 
-    // 点击行时把焦点从别的输入框移走，避免两个 EditBox 同时吞字符
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         return super.mouseClicked(mouseX, mouseY, button);

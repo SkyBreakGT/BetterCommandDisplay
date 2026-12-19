@@ -12,8 +12,6 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 import java.nio.file.Files;
 
-// 原生系统文件选择器：PC 弹出系统选图框，自动转 PNG 写入 background.png 并热重载
-// 安卓没有可用文件对话框，回退为打开/复制背景图目录路径
 public final class BcdBackgroundPicker {
     private BcdBackgroundPicker() {
     }
@@ -44,8 +42,6 @@ public final class BcdBackgroundPicker {
                 return;
             }
             File src = new File(dir, name);
-            // 先只读图片头里的尺寸：体积很小的 PNG 也能声明成几万像素宽，
-            // 直接解码会瞬间吃掉几十 GB 内存，这里先按尺寸/像素总量拒绝
             if (!sizeOk(src)) {
                 notify(Component.translatable("message.bcd.bg_failed"));
                 return;
@@ -56,7 +52,6 @@ public final class BcdBackgroundPicker {
                 return;
             }
             Files.createDirectories(BcdBackground.file().getParent());
-            // 统一转 PNG：JPG/BMP 也变成 MC 能直接读的 background.png
             ImageIO.write(img, "png", BcdBackground.file().toFile());
             Minecraft mc = Minecraft.getInstance();
             mc.execute(() -> {
@@ -72,7 +67,6 @@ public final class BcdBackgroundPicker {
         }
     }
 
-    // 单边上限 8192、总量上限 1600 万像素：足够当聊天背景，又不会把内存/显存打爆
     private static final int MAX_EDGE = 8192;
     private static final long MAX_PIXELS = 16_000_000L;
 

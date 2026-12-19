@@ -13,13 +13,6 @@ import java.nio.file.StandardOpenOption;
 import java.security.SecureRandom;
 import java.util.Base64;
 
-// 凭证本地加密（v7.0 §2.1.4）。
-// AES-256-GCM，密钥文件 config/bcd-llm/.key 首次使用时随机生成（32 字节，Base64）。
-// 密文格式：Base64(IV(12) || ciphertext+tag)。
-//
-// 边界说明：这层只保证 API Key 不以明文躺在配置文件里、不会被随手复制/截图泄露；
-// 本机进程仍有能力读取 .key，因此它不是防御本地恶意软件的方案。
-// 更高要求请改用 apiKeyEnv 从系统环境变量读取，配置文件里完全不落 key。
 public final class SecureStore {
 
     private static final int IV_LEN = 12;
@@ -92,12 +85,10 @@ public final class SecureStore {
         }
     }
 
-    // 配置文件目录：config/bcd-llm
     static Path keyDir() throws IOException {
         return net.minecraftforge.fml.loading.FMLPaths.CONFIGDIR.get().resolve("bcd-llm");
     }
 
-    // 尽力收紧权限（POSIX 上设 600；Windows 上依赖用户目录 ACL，这里只清只读位）
     private static void restrictPermissions(Path file) {
         try {
             java.io.File f = file.toFile();
@@ -106,7 +97,6 @@ public final class SecureStore {
             f.setWritable(false, false);
             f.setWritable(true, true);
         } catch (Throwable ignored) {
-            // 平台不支持时保持默认权限
         }
     }
 }

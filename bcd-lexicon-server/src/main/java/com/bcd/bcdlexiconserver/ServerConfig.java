@@ -7,7 +7,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-// 服务端词库配置：lexicon_file 指向要下发的词库 JSON（BCD 词库格式，带 #mod_id 头）
 public final class ServerConfig {
     public static final ForgeConfigSpec SPEC;
     public static final ForgeConfigSpec.ConfigValue<String> LEXICON_FILE;
@@ -24,7 +23,6 @@ public final class ServerConfig {
     private ServerConfig() {
     }
 
-    // 读取词库文件原文；未配置、不存在或超过 1 MiB 时返回 null
     public static String loadLexicon() {
         try {
             String raw = LEXICON_FILE.get();

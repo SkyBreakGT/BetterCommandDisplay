@@ -13,7 +13,6 @@ import java.util.List;
 
 public class BcdErrorScreen extends Screen {
     private static final int ROW = 10;
-    // 面板位置（会话内记忆），默认屏幕右侧、输入框上方
     private static int px = -1, py = -1;
 
     private final Screen parent;
@@ -34,7 +33,6 @@ public class BcdErrorScreen extends Screen {
 
     @Override
     protected void init() {
-        // 面板宽度跟随屏幕，窄屏下不再把右侧按钮切出屏幕
         panelW = Math.min(350, Math.max(240, this.width - 4));
         panelH = Math.max(130, Math.min(this.height - 100, 240));
         if (px < 0 || py < 0) {
@@ -44,7 +42,6 @@ public class BcdErrorScreen extends Screen {
         px = Math.max(2, Math.min(this.width - panelW - 2, px));
         py = Math.max(2, Math.min(this.height - 70, py));
 
-        // 底部三个按钮按面板宽度均分，避免窄屏下最右侧按钮被切掉
         int bw = bottomButtonW();
         copyBtn = Button.builder(Component.translatable("screen.bcd.error.copy"), b -> {
                     List<BcdErrorPanel.ErrorEntry> entries = BcdErrorPanel.entries();
@@ -55,7 +52,6 @@ public class BcdErrorScreen extends Screen {
                     }
                 }).bounds(px + 3, py + panelH - 21, bw, 18).build();
 
-        // 一键上报：版本、系统、模组列表与最近报错打包进剪贴板，玩家直接粘贴反馈
         reportBtn = Button.builder(Component.translatable("screen.bcd.error.report"), b -> {
                     BcdChatSelection.clipboard(buildReport());
                     b.setMessage(Component.translatable("screen.bcd.error.reported"));
@@ -76,7 +72,6 @@ public class BcdErrorScreen extends Screen {
         addRenderableWidget(closeBtn);
     }
 
-    // 底部三按钮等分宽度（左右各 3px、按钮间 4px）
     private int bottomButtonW() {
         return (panelW - 14) / 3;
     }
@@ -92,7 +87,6 @@ public class BcdErrorScreen extends Screen {
         closeBtn.setPosition(px + panelW - 16, py + 1);
     }
 
-    // 打包诊断信息：版本、环境、模组列表与最近 5 条报错（含原文）
     private static String buildReport() {
         StringBuilder sb = new StringBuilder();
         sb.append("=== BCD report ===\n");
@@ -128,7 +122,6 @@ public class BcdErrorScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics g) {
-        // 浮动面板，不做全屏暗化
     }
 
     @Override

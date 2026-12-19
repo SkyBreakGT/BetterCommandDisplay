@@ -11,18 +11,13 @@ import java.nio.file.StandardCopyOption;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
-// 模型一键下载：从镜像拉取 BGE-small-zh-v1.5 的 INT8 ONNX 与词表，
-// 落到 config/bettercommanddisplay/llm/ 下（model.onnx + vocab.txt）。
-// 先写 .part 临时文件再原子改名，下载中断不会留下半个模型让推理崩掉。
 public final class ModelDownloader {
-    // 国内优先走 hf-mirror，失败再试 HuggingFace 官方
     private static final String[] BASES = {
             "https://hf-mirror.com/Xenova/bge-small-zh-v1.5/resolve/main/",
             "https://huggingface.co/Xenova/bge-small-zh-v1.5/resolve/main/"
     };
     private static final String MODEL_REMOTE = "onnx/model_int8.onnx";
     private static final String VOCAB_REMOTE = "vocab.txt";
-    // 模型约 24 MB、词表约 110 KB：超过这个上限说明下到的不是预期文件（或被劫持）
     private static final long MAX_BYTES = 64L * 1024 * 1024;
     private static final AtomicBoolean RUNNING = new AtomicBoolean();
 
@@ -33,12 +28,6 @@ public final class ModelDownloader {
         return RUNNING.get();
     }
 
-    /**
-     * 后台下载模型与词表。
-     *
-     * @param progress 进度/状态文本回调（在下载线程调用，调用方自行切回主线程）
-     * @param onDone   结束回调，参数为是否成功
-     */
     public static void startAsync(Consumer<String> progress, Consumer<Boolean> onDone) {
         if (!RUNNING.compareAndSet(false, true)) {
             progress.accept("模型正在下载中，请稍候");
@@ -53,7 +42,6 @@ public final class ModelDownloader {
             } finally {
                 RUNNING.set(false);
                 if (ok) {
-                    // 换新模型：清空旧向量缓存并在后台重新加载
                     BgeSemanticProvider.reload();
                 }
                 onDone.accept(ok);
@@ -99,7 +87,6 @@ public final class ModelDownloader {
         return false;
     }
 
-    // 下载单个文件：目标目录下先写 .part，成功后原子替换
     private static boolean fetch(String url, Path target, Consumer<String> progress) throws IOException {
         HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
         conn.setConnectTimeout(15000);
@@ -129,7 +116,6 @@ public final class ModelDownloader {
                     if (done > MAX_BYTES) {
                         throw new IOException("超过大小上限");
                     }
-                    // 每 2 MB 报一次进度，避免刷屏
                     if (done - lastReport >= 2L * 1024 * 1024) {
                         lastReport = done;
                         int pct = total > 0 ? (int) (done * 100 / total) : -1;
@@ -150,7 +136,6 @@ public final class ModelDownloader {
         try {
             Files.move(tmp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         } catch (IOException e) {
-            // 部分文件系统不支持原子改名，退回普通替换
             Files.move(tmp, target, StandardCopyOption.REPLACE_EXISTING);
         }
     }

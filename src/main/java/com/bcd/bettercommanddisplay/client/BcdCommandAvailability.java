@@ -10,8 +10,6 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
-// 词条可用性检测：词库指令根词是否存在于当前服务器的指令树
-// 指令树按连接缓存，换服/掉线后引用变化自动重建；不在世界里返回 null（不标注）
 public final class BcdCommandAvailability {
     private static CommandDispatcher<SharedSuggestionProvider> lastTree = null;
     private static final Map<String, Boolean> CACHE = new HashMap<>();
@@ -19,7 +17,6 @@ public final class BcdCommandAvailability {
     private BcdCommandAvailability() {
     }
 
-    // true=服务器可用 false=服务器无此指令 null=无法判定（不在世界）
     public static Boolean available(String key) {
         if (!key.startsWith("/")) {
             return null;

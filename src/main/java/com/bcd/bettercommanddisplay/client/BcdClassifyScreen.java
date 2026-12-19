@@ -18,7 +18,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
-// 手动归类：右键某条指令后弹出，列出本地已装模组，选中后把指令挪进 server-<modid>.json
 public class BcdClassifyScreen extends Screen {
     private static final int ROW = 12;
     private static final int PANEL_W = 260;
@@ -38,7 +37,6 @@ public class BcdClassifyScreen extends Screen {
         super(Component.literal("归类到模组"));
         this.parent = parent;
         this.key = key;
-        // 排除加载器与主模组自身，只列真正可归类的模组
         for (IModInfo info : ModList.get().getMods()) {
             String id = info.getModId();
             if (id == null || "minecraft".equals(id) || "forge".equals(id) || "fml".equals(id)
@@ -56,7 +54,6 @@ public class BcdClassifyScreen extends Screen {
         py = Math.max(2, (this.height - PANEL_H) / 2 - 10);
     }
 
-    // 是否可归类：指令词条且能定位到可写回的词库文件
     public static boolean classifiable(String key) {
         if (key == null || !key.startsWith("/")) {
             return false;
@@ -73,7 +70,6 @@ public class BcdClassifyScreen extends Screen {
         return src != null && Files.exists(src);
     }
 
-    // 执行归类：把 key 从当前词库挪到 server-<targetModId>.json。含 IO 与整库重载，需在后台线程调用
     public static void apply(String key, String targetModId, String targetCname) throws java.io.IOException {
         LexiconEntry entry = LexiconManager.lookup(key.toLowerCase(Locale.ROOT));
         if (entry == null) {
@@ -149,7 +145,6 @@ public class BcdClassifyScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics g) {
-        // 浮动面板，不做全屏暗化
     }
 
     @Override

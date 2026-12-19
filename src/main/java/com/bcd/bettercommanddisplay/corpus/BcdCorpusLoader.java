@@ -18,16 +18,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
-// 语料加载与分块（v7.0 §3.1）
-// 目录：config/bettercommanddisplay/corpus/
-// 支持 .txt / .md（按 Markdown 标题分节）与 .json（[{title,text}] 或 {documents:[...]}）
-//
-// 分块规则：
-//   1. 先按标题分节，再按空行分段
-//   2. 段落累计到 TARGET 字符就切一块，块间保留 OVERLAP 字符重叠，避免答案被切断
-//   3. 单段超长时按句子边界（中英文标点）继续拆
-//   4. 小于 MIN 的碎片直接丢弃，避免产生大量无信息块
-// 全程纯本地读取，不联网；单文件与总块数都有上限，防止误放超大文件把内存吃光
 public final class BcdCorpusLoader {
 
     private static final Path DIR = FMLPaths.CONFIGDIR.get()
@@ -51,7 +41,6 @@ public final class BcdCorpusLoader {
         return Files.isDirectory(DIR);
     }
 
-    // 加载并分块全部语料。调用方负责放到后台线程
     public static List<BcdCorpusChunk> loadAll() {
         if (!Files.isDirectory(DIR)) {
             return List.of();
@@ -98,7 +87,6 @@ public final class BcdCorpusLoader {
         }
         String source = p.getFileName().toString();
         if (!markdown) {
-            // 纯文本没有标题语法，整篇作为一个文档，用文件名当章节名
             chunk(out, seq, source, stripExt(source), text);
             return;
         }
@@ -154,9 +142,6 @@ public final class BcdCorpusLoader {
         }
     }
 
-    // 段落累计分块，块间保留 OVERLAP 字符重叠
-    // fresh 标记当前缓冲里是否有「本块新内容」：切块后缓冲只剩重叠尾巴，
-    // 若此时又触发一次切块，只有尾巴的缓冲不能再单独成块，否则会产生大量与上一块重复的碎片
     private static void chunk(List<BcdCorpusChunk> out, AtomicInteger seq, String source,
                               String heading, String text) {
         StringBuilder buf = new StringBuilder();
@@ -200,7 +185,6 @@ public final class BcdCorpusLoader {
         out.add(new BcdCorpusChunk(seq.getAndIncrement(), source, heading, t, out.size()));
     }
 
-    // 超长段落按句子边界拆；单句仍然超长时硬切
     private static List<String> splitLong(String para) {
         if (para.length() <= TARGET) {
             return List.of(para);
@@ -224,7 +208,6 @@ public final class BcdCorpusLoader {
                 out.add(cur.toString());
                 cur.setLength(0);
             }
-            // 英文句子之间要补空格，中文直接连写
             if (cur.length() > 0 && isAsciiWord(cur.charAt(cur.length() - 1)) && isAsciiWord(s.charAt(0))) {
                 cur.append(' ');
             }
@@ -240,7 +223,6 @@ public final class BcdCorpusLoader {
         return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9');
     }
 
-    // 取末尾 OVERLAP 字符作为下一块开头，尽量从句子边界开始
     private static String tail(String s) {
         if (s.length() <= OVERLAP) {
             return s;
